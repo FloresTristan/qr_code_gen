@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <title>Linktile — Free QR Code Generator</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong><img src="mark.svg" alt="" width="36" />Linktile</strong>
+      <span
+        ><svg viewBox="0 0 24 24">
+          <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6" /></svg
+        >Processed locally</span
+      >
+    </header>
+    <main>
+      <h1>Turn any link into a <em>QR code.</em></h1>
+      <p class="tag">Free to use. No sign-ups. No expiration.</p>
+      <article>
+        <form autocomplete="off">
+          <label for="url">Website URL</label>
+          <div class="field">
+            <svg viewBox="0 0 24 24">
+              <path
+                d="m10 13 4-4m-5 1 5-5a4 4 0 0 1 6 6l-3 3m-2 0-5 5a4 4 0 0 1-6-6l3-3"
+              /></svg
+            ><input
+              id="url"
+              type="text"
+              inputmode="url"
+              autocapitalize="none"
+              spellcheck="false"
+              placeholder="https://example.com"
+              aria-describedby="error"
+            />
+          </div>
+          <p role="alert" id="error"></p>
+          <button>
+            Generate QR Code
+            <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></svg>
+          </button>
+          <h2>
+            <svg viewBox="0 0 24 24">
+              <path d="M2 7h4m5 0h11M2 17h11m5 0h4" />
+              <circle cx="8" cy="7" r="2.5" />
+              <circle cx="16" cy="17" r="2.5" /></svg
+            >Customize
+          </h2>
+          <div class="pair">
+            <label
+              >Foreground<span class="color"
+                ><input type="color" id="ink" value="#000000" /><span
+                  aria-hidden="true"
+                  >#000000</span
+                ></span
+              ></label
+            >
+            <label
+              >Background<span class="color"
+                ><input type="color" id="paper" value="#ffffff" /><span
+                  aria-hidden="true"
+                  >#FFFFFF</span
+                ></span
+              ></label
+            >
+          </div>
+          <p role="alert" id="contrast"></p>
+          <fieldset>
+            <legend>PNG size</legend>
+            <div class="sizes">
+              <label
+                ><input type="radio" name="size" value="256" />256 px</label
+              >
+              <label
+                ><input type="radio" name="size" value="512" />512 px</label
+              >
+              <label
+                ><input type="radio" name="size" value="1024" checked />1024
+                px</label
+              >
+              <label
+                ><input type="radio" name="size" value="2048" />2048 px</label
+              >
+            </div>
+          </fieldset>
+        </form>
+        <section aria-label="QR code preview">
+          <div class="stage">
+            <div id="placeholder">
+              <svg viewBox="0 0 100 100" aria-hidden="true">
+                <path
+                  stroke-width="4"
+                  d="M4 22V10q0-6 6-6h12m56 0h12q6 0 6 6v12M4 78v12q0 6 6 6h12m56 0h12q6 0 6-6V78"
+                />
+                <path
+                  stroke-width="6"
+                  d="M22 22h19v19H22zM59 22h19v19H59zM22 59h19v19H22zM57 58h11v10h10m-21 9h3m18-20h1M31 31h1m36 0h1M31 68h1m39 10h7"
+                /></svg
+              >Your QR code will appear here
+            </div>
+            <canvas hidden aria-label="Generated QR code" role="img"></canvas>
+          </div>
+          <div role="status">
+            <p id="destination"></p>
+            <p id="warning"></p>
+          </div>
+          <div class="pair">
+            <button id="png" disabled>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6" /></svg
+              >Download PNG
+            </button>
+            <button id="svg" disabled>
+              <svg viewBox="0 0 24 24">
+                <path d="M12 2v13m-5-5 5 5 5-5M3 15v6h18v-6" /></svg
+              >Download SVG
+            </button>
+          </div>
+        </section>
+      </article>
+      <footer>
+        <svg viewBox="0 0 24 24">
+          <rect x="5" y="10" width="14" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg
+        >Your links are processed locally in your browser.
+      </footer>
+    </main>
+  </body>
+</html>

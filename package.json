@@ -1,0 +1,20 @@
+{
+  "name": "qr-code-gen",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "python3 -m http.server 8000 --directory dist",
+    "test": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  },
+  "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "@playwright/test": "^1.66.1",
+    "esbuild": "^0.28.2",
+    "jsqr": "^1.4.0",
+    "prettier": "^3.10.3"
+  }
+}

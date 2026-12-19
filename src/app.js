@@ -1,0 +1,110 @@
+import QR from "qrcode";
+import { normalize, readable } from "./validation.js";
+const get = (id) => document.getElementById(id);
+const form = document.querySelector("form");
+const canvas = document.querySelector("canvas");
+const ink = get("ink"),
+  paper = get("paper"),
+  url = get("url");
+let current, vector;
+
+function clear() {
+  canvas.hidden = true;
+  get("placeholder").hidden = false;
+  get("png").disabled = get("svg").disabled = true;
+  for (const id of ["destination", "warning", "error", "contrast"])
+    get(id).textContent = "";
+  url.removeAttribute("aria-invalid");
+  vector = null;
+}
+
+function render() {
+  clear();
+  const dark = ink.value,
+    light = paper.value;
+  if (!readable(dark, light)) {
+    get("contrast").textContent =
+      "Use a darker foreground and lighter background for at least 4.5:1 contrast.";
+    return;
+  }
+  if (!current) return;
+  const {
+    modules: { size, data },
+    href,
+  } = current;
+  const width = Number(form.elements.size.value);
+  const total = size + 8;
+  const step = Math.floor(width / total);
+  const offset = Math.floor((width - size * step) / 2);
+  canvas.width = canvas.height = width;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = light;
+  ctx.fillRect(0, 0, width, width);
+  ctx.fillStyle = dark;
+  let path = "";
+  data.forEach((bit, i) => {
+    if (!bit) return;
+    const x = i % size,
+      y = Math.floor(i / size);
+    ctx.fillRect(offset + x * step, offset + y * step, step, step);
+    path += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
+  });
+  vector = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${light}"/><path fill="${dark}" d="${path}"/></svg>`;
+  canvas.hidden = false;
+  get("placeholder").hidden = true;
+  get("destination").textContent = "Encoded URL • " + href;
+  if (step < 4)
+    get("warning").textContent =
+      "Dense QR code. Choose at least " +
+      [512, 1024, 2048].find((n) => n >= 4 * total) +
+      " px or use SVG for easier scanning.";
+  get("png").disabled = get("svg").disabled = false;
+}
+
+url.oninput = () => {
+  current = null;
+  clear();
+};
+form.onsubmit = (event) => {
+  event.preventDefault();
+  current = null;
+  clear();
+  try {
+    const href = normalize(url.value);
+    // Even a purely numeric symbol cannot exceed 7089 characters.
+    if (href.length > 7089) throw Error("too big");
+    current = {
+      href,
+      modules: QR.create(href, { errorCorrectionLevel: "M" }).modules,
+    };
+  } catch (error) {
+    get("error").textContent = error.message.includes("too big")
+      ? "This URL exceeds QR capacity. Shorten it and try again."
+      : error.message;
+    url.setAttribute("aria-invalid", "true");
+    url.focus();
+    return;
+  }
+  render();
+};
+for (const color of [ink, paper]) {
+  color.oninput = () => {
+    color.nextElementSibling.textContent = color.value.toUpperCase();
+    render();
+  };
+}
+for (const radio of form.elements.size) radio.onchange = render;
+function download(href, extension) {
+  const link = document.createElement("a");
+  link.download = "qr-code." + extension;
+  link.href = href;
+  link.click();
+}
+get("png").onclick = () => download(canvas.toDataURL(), "png");
+get("svg").onclick = () => {
+  const href = URL.createObjectURL(
+    new Blob([vector], { type: "image/svg+xml" }),
+  );
+  download(href, "svg");
+  setTimeout(() => URL.revokeObjectURL(href), 30000);
+};

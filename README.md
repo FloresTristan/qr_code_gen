@@ -1,0 +1,39 @@
+# Linktile
+
+Free static QR codes for HTTP and HTTPS links. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
+
+The app never fetches, logs or stores the submitted address. Each code contains the destination itself and has no generator expiry. Anyone with the image can read the URL, so avoid sharing private links.
+
+## Development
+
+Use Node 24 with npm, Python 3 for the local static server, and Chromium for tests. From the repository root run
+
+```sh
+npm ci
+npm run build
+npm start
+```
+
+Visit port 8000. Edit public/ for HTML and CSS or src/ for JavaScript. Rebuild and reload after edits. Stop the server before running `npm test`, which builds and serves the site itself. If /usr/bin/chromium is absent, run `npx playwright install chromium` first. In cloud shells with a read-only home use `npm ci --cache /tmp/qr-npm`.
+
+## Design and checks
+
+The MVP uses vanilla JavaScript and a local bundle. The same level M matrix drives both exports. PNG uses centered whole-pixel modules with at least four blank modules per edge. SVG uses a scalable viewBox. A 4.5 to 1 minimum contrast and warnings below four pixels per module are practical safeguards. Always scan before printing.
+
+Playwright covers validation, keyboard generation, narrow and wide layouts, capacity errors, contrast, stale results and network activity. It downloads four PNG sizes and an SVG, renders the files separately and uses jsQR to verify the encoded link. Before release, scan printed and on-screen examples with iOS and Android, check Safari and Firefox downloads and review screen reader behavior. Device testing remains outstanding.
+
+## Static deployment
+
+Confirm the repository qualifies for free GitHub Pages and that public release is approved. From a clean checkout with the lockfile committed, run
+
+```sh
+npm ci
+npm test
+npx gh-pages --dist dist
+```
+
+The last command requires Git write access and publishes build output to the gh-pages branch. In repository Settings → Pages choose that branch and its root, then enable HTTPS. Verify the published path, downloads and scans. Only dist/ is needed for hosting. No API keys or server runtime are required.
+
+## Licenses
+
+Project code uses MIT. The build copies the qrcode MIT notice, dijkstrajs license and DM Sans Open Font License into dist/ alongside the bundled assets. esbuild, Playwright, jsQR and Prettier are development tools.
