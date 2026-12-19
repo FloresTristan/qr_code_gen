@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 export default {
   testDir: "tests",
   use: {
-    baseURL: "http://127.0.0.1:8000",
+    baseURL: "http://127.0.0.1:5173",
     launchOptions: {
       executablePath: existsSync("/usr/bin/chromium")
         ? "/usr/bin/chromium"
@@ -11,7 +11,7 @@ export default {
   },
   webServer: {
     command: "npm start",
-    url: "http://127.0.0.1:8000",
+    url: "http://127.0.0.1:5173",
     stdout: "ignore",
     stderr: "pipe",
   },

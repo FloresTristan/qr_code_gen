@@ -6,15 +6,14 @@ The app never fetches, logs or stores the submitted address. Each code contains 
 
 ## Development
 
-Use Node 24 with npm, Python 3 for the local static server, and Chromium for tests. From the repository root run
+Use Node.js 24 with npm. Chromium is only required for tests. From the repository root run
 
 ```sh
 npm ci
-npm run build
 npm start
 ```
 
-Visit port 8000. Edit public/ for HTML and CSS or src/ for JavaScript. Rebuild and reload after edits. Stop the server before running `npm test`, which builds and serves the site itself. If /usr/bin/chromium is absent, run `npx playwright install chromium` first. In cloud shells with a read-only home use `npm ci --cache /tmp/qr-npm`.
+`npm start` builds the site and serves it at http://127.0.0.1:5173. Use `npm run build` for a standalone build. Edit public/ for HTML and CSS or src/ for JavaScript. Rebuild and reload after edits. Stop the server before running `npm test`, which builds and serves the site itself. If /usr/bin/chromium is absent, run `npx playwright install chromium` first. In cloud shells with a read-only home use `npm ci --cache /tmp/qr-npm`.
 
 ## Design and checks
 

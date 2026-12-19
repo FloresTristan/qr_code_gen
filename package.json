@@ -4,8 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "node build.js",
-    "start": "python3 -m http.server 8000 --directory dist",
-    "test": "npm run build && playwright test"
+    "start": "node build.js && esbuild --servedir=dist --serve=127.0.0.1:5173",
+    "test": "playwright test"
   },
   "dependencies": {
     "qrcode": "^1.5.4"
