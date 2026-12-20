@@ -23,6 +23,12 @@ Playwright covers validation, keyboard generation, narrow and wide layouts, capa
 
 ## Static deployment
 
+### Vercel
+
+Use the repository root and the Other framework preset. The checked-in vercel.json runs `npm run build` and publishes `dist/`. Remove conflicting dashboard overrides and redeploy. Serving `public/` directly omits the JavaScript bundle and font. Confirm that `/app.js` returns JavaScript with HTTP 200 and generating a code displays the preview without navigation. Keep the form-action policy in place.
+
+### GitHub Pages
+
 Confirm the repository qualifies for free GitHub Pages and that public release is approved. From a clean checkout with the lockfile committed, run
 
 ```sh
