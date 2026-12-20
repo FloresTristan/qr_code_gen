@@ -108,3 +108,16 @@ test("downloads encode the exact URL locally", async ({ page }) => {
   }
   expect(requests).toEqual([]);
 });
+
+test("Vercel publishes the built site with its QR handler", async ({ page }) => {
+  const config = JSON.parse(await readFile("vercel.json", "utf8"));
+  expect(config.buildCommand).toBe("npm run build");
+  expect(config.outputDirectory).toBe("dist");
+  const bundle = page.waitForResponse("**/app.js");
+  await page.goto("/");
+  expect((await bundle).status()).toBe(200);
+  await page.fill("#url", "example.com");
+  await page.click("form button");
+  await expect(page.locator("canvas")).toBeVisible();
+  await expect(page).toHaveURL("/");
+});
