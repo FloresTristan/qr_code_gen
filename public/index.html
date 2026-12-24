@@ -115,6 +115,31 @@
                 network</label
               >
             </div>
+            <div id="email-fields" class="contact" hidden>
+              <label for="recipient">Recipient email</label>
+              <input
+                id="recipient"
+                inputmode="email"
+                placeholder="name@example.com"
+                autocapitalize="none"
+                spellcheck="false"
+                aria-describedby="error"
+              />
+              <label for="subject">Subject (optional)</label>
+              <input id="subject" aria-describedby="error" />
+              <label for="message">Message (optional)</label>
+              <textarea id="message" rows="4"></textarea>
+            </div>
+            <div id="phone-fields" class="contact" hidden>
+              <label for="phone">International phone number</label>
+              <input
+                id="phone"
+                type="tel"
+                placeholder="+1 202 555 0123"
+                aria-describedby="phone-help error"
+              />
+              <p id="phone-help">Start with + and the country code.</p>
+            </div>
           </div>
           <p role="alert" id="error"></p>
           <button>

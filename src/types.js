@@ -1,3 +1,4 @@
+import { emailPayload, internationalNumber } from "./contact.js";
 import { wifiPayload } from "./wifi.js";
 import { normalize } from "./validation.js";
 
@@ -29,5 +30,22 @@ export const types = {
         fields.querySelector("#hidden-network").checked,
       );
     },
+  },
+  email: {
+    name: "Email",
+    label: "email",
+    serialize(fields) {
+      return emailPayload(
+        fields.querySelector("#recipient").value,
+        fields.querySelector("#subject").value,
+        fields.querySelector("#message").value,
+      );
+    },
+  },
+  phone: {
+    name: "Phone",
+    label: "phone number",
+    serialize: (fields) =>
+      "tel:" + internationalNumber(fields.querySelector("#phone").value),
   },
 };

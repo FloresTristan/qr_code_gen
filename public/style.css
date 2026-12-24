@@ -418,6 +418,8 @@ summary {
 details label {
   margin-top: 14px;
 }
+.contact input,
+.contact textarea,
 #wifi-fields input:not([type="checkbox"]),
 #security,
 #qr-type,
@@ -433,6 +435,7 @@ details label {
   margin-top: 6px;
 }
 #margin-help,
+#phone-help,
 #wifi-note,
 #correction-help {
   color: light-dark(#595970, #c8c6da);
@@ -543,6 +546,7 @@ summary:focus-visible,
   resize: vertical;
   font-size: 16px;
 }
+.contact :focus-visible,
 #text:focus-visible {
   outline: 3px solid var(--violet);
   outline-offset: 3px;
@@ -551,6 +555,11 @@ summary:focus-visible,
   white-space: pre-wrap;
 }
 
+.contact label,
 #wifi-fields label {
   margin-top: 12px;
+}
+
+.contact textarea {
+  resize: vertical;
 }
