@@ -3,7 +3,8 @@ import { test, expect } from "@playwright/test";
 test("local readability follows the rendered image and clears stale checks", async ({
   page,
 }) => {
-  await page.goto("/");
+  // Let startup requests, including the favicon, settle before tracking QR activity.
+  await page.goto("/", { waitUntil: "networkidle" });
   const requests = [];
   page.on("request", (request) => requests.push(request.url()));
   const status = page.locator("#decode-result");
