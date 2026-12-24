@@ -80,6 +80,14 @@
               ></label
             >
           </div>
+          <label class="transparency">
+            <input
+              type="checkbox"
+              id="transparent"
+              aria-describedby="surface"
+            />
+            Transparent background
+          </label>
           <p role="alert" id="contrast"></p>
           <fieldset>
             <legend>PNG size</legend>
@@ -118,6 +126,10 @@
           </div>
           <div role="status">
             <p id="destination"></p>
+            <p id="surface" hidden>
+              Transparent background. Contrast is checked on white. Use a solid
+              light surface and keep the border clear to avoid low contrast.
+            </p>
             <p id="warning"></p>
           </div>
           <button id="copy" type="button" disabled>Copy image</button>
