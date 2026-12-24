@@ -1,4 +1,9 @@
-import { emailPayload, internationalNumber } from "../src/contact.js";
+import {
+  emailPayload,
+  internationalNumber,
+  smsPayload,
+  whatsappPayload,
+} from "../src/contact.js";
 import { wifiPayload } from "../src/wifi.js";
 import { test, expect } from "@playwright/test";
 
@@ -123,3 +128,21 @@ test("international numbers require a valid country code and number", () => {
   ])
     expect(() => internationalNumber(bad)).toThrow();
 });
+
+for (const [encode, base, param] of [
+  [smsPayload, "sms:+442079460123", "body"],
+  [whatsappPayload, "https://wa.me/442079460123", "text"],
+]) {
+  test(
+    encode.name + " handles optional messages and validates recipients",
+    () => {
+      const number = "+44 20 7946 0123";
+      expect(encode(number, "")).toBe(base);
+      expect(encode(number, " %20&x=1 ")).toBe(
+        base + "?" + param + "=%20%2520%26x%3D1%20",
+      );
+      expect(() => encode("123", "Hello")).toThrow();
+      expect(() => encode(number + "?body=other")).toThrow();
+    },
+  );
+}

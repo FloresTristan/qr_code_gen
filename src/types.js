@@ -1,6 +1,24 @@
-import { emailPayload, internationalNumber } from "./contact.js";
+import {
+  emailPayload,
+  internationalNumber,
+  smsPayload,
+  whatsappPayload,
+} from "./contact.js";
 import { wifiPayload } from "./wifi.js";
 import { normalize } from "./validation.js";
+
+function messagingType(name, encode) {
+  return {
+    name,
+    label: name + " link",
+    serialize(fields) {
+      return encode(
+        fields.querySelector("input").value,
+        fields.querySelector("textarea").value,
+      );
+    },
+  };
+}
 
 // Each type owns its input panel and converts its fields to an exact QR payload.
 export const types = {
@@ -48,4 +66,6 @@ export const types = {
     serialize: (fields) =>
       "tel:" + internationalNumber(fields.querySelector("#phone").value),
   },
+  sms: messagingType("SMS", smsPayload),
+  whatsapp: messagingType("WhatsApp", whatsappPayload),
 };
