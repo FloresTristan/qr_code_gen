@@ -16,3 +16,4 @@ await copyFile(
   "node_modules/dijkstrajs/LICENSE.md",
   "dist/dijkstra-license.txt",
 );
+await copyFile("node_modules/jsqr/LICENSE", "dist/jsqr-license.txt");

@@ -1,6 +1,7 @@
+import { checkReadability, clearReadability } from "./readability.js";
 import { downloadName } from "./filename.js";
 import QR from "qrcode";
-import { normalize, readable } from "./validation.js";
+import { normalize, contrastRatio } from "./validation.js";
 const get = (id) => document.getElementById(id);
 const form = document.querySelector("form");
 const canvas = document.querySelector("canvas");
@@ -14,6 +15,7 @@ let submittedUrl, current, vector;
 let copyVersion = 0;
 
 function clear() {
+  clearReadability();
   copyVersion++;
   get("copy-status").textContent = "";
   canvas.hidden = true;
@@ -29,7 +31,8 @@ function render() {
   clear();
   const dark = ink.value,
     light = transparent.checked ? "#ffffff" : paper.value;
-  if (!readable(dark, light)) {
+  const ratio = contrastRatio(dark, light);
+  if (ratio < 4.5) {
     get("contrast").textContent =
       "Use a darker foreground and lighter background for at least 4.5:1 contrast.";
     return;
@@ -65,6 +68,7 @@ function render() {
   canvas.hidden = false;
   get("placeholder").hidden = true;
   get("destination").textContent = "Encoded URL • " + href;
+  checkReadability(canvas, href, ratio, step, border);
   if (step < 4)
     get("warning").textContent =
       "Dense QR code. Choose at least " +

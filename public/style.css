@@ -460,3 +460,27 @@ details label {
   margin-top: 6px;
   color: #595970;
 }
+#readability {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: #efedf9;
+  color: #474566;
+  font-size: 13px;
+  line-height: 1.5;
+}
+#decode-result {
+  font-size: 14px;
+  letter-spacing: normal;
+  color: #982c27;
+}
+#decode-result[data-state="pending"] {
+  color: inherit;
+}
+#decode-result[data-state="match"] {
+  color: #08684e;
+}
+#metrics {
+  margin: 4px 0;
+  font-weight: 650;
+}
