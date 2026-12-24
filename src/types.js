@@ -1,3 +1,4 @@
+import { calendarPayload, locationPayload } from "./events.js";
 import { vcardPayload } from "./vcard.js";
 import {
   emailPayload,
@@ -80,5 +81,12 @@ export const types = {
         ),
       );
     },
+  },
+
+  location: { name: "Location", label: "location", serialize: locationPayload },
+  calendar: {
+    name: "Calendar event",
+    label: "event",
+    serialize: calendarPayload,
   },
 };
