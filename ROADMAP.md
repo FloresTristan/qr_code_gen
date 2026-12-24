@@ -2,7 +2,7 @@
 
 [Use Linktile](https://qrcodegen-rouge.vercel.app/) · [Releases](https://github.com/FloresTristan/qr_code_gen/releases) · [Development guide](README.md)
 
-Keep QR creation free and private. Encode destinations directly on the device. No accounts, subscriptions, ads, watermarks, tracking, redirect service, cloud storage of inputs or artificial limits. Codes remain usable independently of Linktile while their destinations remain available. Target ₱0 in recurring infrastructure costs within free hosting limits.
+Keep QR creation free and private. Encode destinations directly on the device. No accounts, subscriptions, ads, watermarks, redirect service, cloud storage of inputs or artificial limits. Codes remain usable independently of Linktile while their destinations remain available. The hosted site loads Vercel Web Analytics. Keep all QR inputs out of analytics. Target ₱0 in recurring infrastructure costs within free hosting limits.
 
 ## v1.0.0 — Released
 
@@ -15,9 +15,9 @@ The first release turns a website address into a static QR code. It adds HTTPS t
 
 Six Chromium tests passed, including independent decoding of both export formats. Remaining checks include physical Android and iOS scans, printed samples, Safari and Firefox downloads, screen readers and an automated production smoke test.
 
-## v1.1 — Usability and reliability
+## [v1.1.0](https://github.com/FloresTristan/qr_code_gen/releases/tag/v1.1.0) — Released
 
-Keep basic generation visible and group technical options under advanced settings. The next sprint prioritizes these eight items in order.
+All eight items shipped. The clean build passed 21 Chromium tests. Physical scans, other browsers and screen reader checks remain outstanding.
 
 [Track the v1.1 milestone](https://github.com/FloresTristan/qr_code_gen/milestone/1)
 
@@ -32,13 +32,27 @@ Keep basic generation visible and group technical options under advanced setting
 
 Additional candidates if capacity permits include accessible color presets, native mobile sharing and remembering non-sensitive design preferences locally. Never retain submitted content.
 
+## [v1.2 — Multiple QR types](https://github.com/FloresTristan/qr_code_gen/milestone/2)
+
+Start with the shared selector and plain text. Keep Website as the default. Reuse phone validation for SMS and WhatsApp. Verify decoded content locally and never persist sensitive inputs. Test native handlers on real devices where available.
+
+1. [Introduce QR type selection and shared generation](https://github.com/FloresTristan/qr_code_gen/issues/25)
+1. [Generate plain text QR codes](https://github.com/FloresTristan/qr_code_gen/issues/26)
+1. [Generate Wi-Fi QR codes](https://github.com/FloresTristan/qr_code_gen/issues/27)
+1. [Generate email QR codes](https://github.com/FloresTristan/qr_code_gen/issues/28)
+1. [Generate phone QR codes](https://github.com/FloresTristan/qr_code_gen/issues/29)
+1. [Generate SMS QR codes](https://github.com/FloresTristan/qr_code_gen/issues/30)
+1. [Generate WhatsApp QR codes](https://github.com/FloresTristan/qr_code_gen/issues/31)
+1. [Generate vCard contact QR codes](https://github.com/FloresTristan/qr_code_gen/issues/32)
+1. [Generate location QR codes](https://github.com/FloresTristan/qr_code_gen/issues/33)
+1. [Generate calendar event QR codes](https://github.com/FloresTristan/qr_code_gen/issues/34)
+
 ## Proposed later releases
 
 | Release | User goal | Scope | Estimated developer days |
 | --- | --- | --- | --- |
-| v1.2 | Share more than links | Plain text, Wi-Fi, email, phone, SMS, WhatsApp and vCard, followed by locations and calendar events. Never save Wi-Fi passwords. | 5–8 |
 | v1.3 | Brand a code | Local logo upload, rounded or dotted modules, finder styles, frames, captions, gradients and saved designs. Protect finder patterns, limit logo coverage, use high correction and recheck decoding. | 7–12 |
 | v1.4 | Work in bulk or offline | CSV input, batch generation, ZIP and printable PDF exports, file and camera scanning, drag and drop, offline installation, local design library and print size guidance based on density and viewing distance. | 8–15 |
 | v1.5 | Improve access and discovery | Accessibility review, privacy guide, FAQ, pages for each QR type, search metadata, social previews, structured data, sitemap and robots.txt for the chosen domain. | 3–5 |
 
-The v1.1 estimate is 3–5 developer days. All estimates are tentative. Revisit scope after each release. Test representative codes on real phones and printed materials before relying on new visual styles.
+The initial v1.2 estimate is 5–8 developer days. All estimates are tentative. Revisit scope after each release. Test representative codes on real phones and printed materials before relying on new visual styles.
