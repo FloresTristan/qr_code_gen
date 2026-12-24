@@ -140,6 +140,36 @@
               />
               <p id="phone-help">Start with + and the country code.</p>
             </div>
+            <div id="sms-fields" class="contact" hidden>
+              <label for="sms-phone">International phone number</label>
+              <input
+                id="sms-phone"
+                type="tel"
+                placeholder="+1 202 555 0123"
+                aria-describedby="sms-help error"
+              />
+              <p id="sms-help">
+                Include + and the country code. Some messaging apps open only
+                the recipient and ignore the message.
+              </p>
+              <label for="sms-message">Message (optional)</label>
+              <textarea id="sms-message" rows="4"></textarea>
+            </div>
+            <div id="whatsapp-fields" class="contact" hidden>
+              <label for="whatsapp-phone">International phone number</label>
+              <input
+                id="whatsapp-phone"
+                type="tel"
+                placeholder="+1 202 555 0123"
+                aria-describedby="whatsapp-help error"
+              />
+              <p id="whatsapp-help">
+                Include + and the country code. Opening this code shares the
+                number and message with WhatsApp, a third-party service.
+              </p>
+              <label for="whatsapp-message">Message (optional)</label>
+              <textarea id="whatsapp-message" rows="4"></textarea>
+            </div>
           </div>
           <p role="alert" id="error"></p>
           <button>

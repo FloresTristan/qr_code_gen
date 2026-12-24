@@ -68,6 +68,8 @@ for (const [level, transparent, mode = "URL"] of [
   ["M", false, "wifi"],
   ["M", false, "email"],
   ["M", false, "phone"],
+  ["M", false, "sms"],
+  ["M", false, "whatsapp"],
   ["L", false],
   ["Q", false],
   ["H", false],
@@ -89,7 +91,7 @@ for (const [level, transparent, mode = "URL"] of [
         : mode === "text"
           ? "  Café 🌿\n<hello>  "
           : "https://example.com/a?x=1&y=%20#section";
-    if (mode === "email" || mode === "phone") {
+    if (["email", "phone", "sms", "whatsapp"].includes(mode)) {
       await page.selectOption("#qr-type", mode);
       if (mode === "email") {
         await page.fill("#recipient", "test+qr@example.com");
@@ -97,6 +99,15 @@ for (const [level, transparent, mode = "URL"] of [
         await page.fill("#message", "Hello 🌿\n50% + #1");
         href =
           "mailto:test%2Bqr@example.com?subject=Caf%C3%A9%20%26%20tea&body=Hello%20%F0%9F%8C%BF%0D%0A50%25%20%2B%20%231";
+      } else if (mode === "sms" || mode === "whatsapp") {
+        await page.fill("#" + mode + "-phone", "+1 (202) 555-0123");
+        await page.fill("#" + mode + "-message", "Café 🌿\n50% & + #1?");
+        const prefix =
+          mode === "sms"
+            ? "sms:+12025550123?body="
+            : "https://wa.me/12025550123?text=";
+        href =
+          prefix + "Caf%C3%A9%20%F0%9F%8C%BF%0A50%25%20%26%20%2B%20%231%3F";
       } else {
         await page.fill("#phone", "+1 (202) 555-0123");
         href = "tel:+12025550123";
@@ -221,6 +232,12 @@ for (const [level, transparent, mode = "URL"] of [
       ).toEqual([255, 253, 238, 255]);
     }
     expect(requests).toEqual([]);
+    if (mode === "sms" || mode === "whatsapp") {
+      const stored = await page.evaluate(() =>
+        JSON.stringify([localStorage, sessionStorage]),
+      );
+      expect(stored).not.toMatch(/555|Café|Caf%C3%A9/);
+    }
   });
 }
 

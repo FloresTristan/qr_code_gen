@@ -43,3 +43,19 @@ export function emailPayload(recipient, subject = "", body = "") {
     (params.length ? "?" + params.join("&") : "")
   );
 }
+
+export function smsPayload(phone, message = "") {
+  const number = internationalNumber(phone);
+  return (
+    "sms:" + number + (message ? "?body=" + encodeURIComponent(message) : "")
+  );
+}
+
+export function whatsappPayload(phone, message = "") {
+  const digits = internationalNumber(phone).slice(1);
+  return (
+    "https://wa.me/" +
+    digits +
+    (message ? "?text=" + encodeURIComponent(message) : "")
+  );
+}

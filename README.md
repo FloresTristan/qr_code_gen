@@ -1,12 +1,14 @@
 # Linktile
 
-Free static QR codes for HTTP and HTTPS links, plain text, Wi-Fi networks, email or phone numbers. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
+Free static QR codes for HTTP and HTTPS links, plain text, Wi-Fi networks, email, phone numbers, SMS or WhatsApp. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
 
 The app never fetches, logs or stores the submitted address. Each code contains the destination itself and has no generator expiry. Anyone with the image can read the URL, so avoid sharing private links.
 
 Wi-Fi codes support WPA/WPA2, WEP, open and hidden networks. The password is masked and cleared when you switch QR or security types. Anyone with the image can extract credentials. Test joining on your intended devices before sharing.
 
 Email accepts a single common ASCII address and optional Unicode subject and message. Phone requires + and the country code. Validation uses locally bundled libphonenumber-js metadata and cannot confirm reachability. Generating a code never sends email or places a call. Test scanning with the intended mail or dialer app.
+
+SMS and WhatsApp use international numbers and optional messages. SMS uses the standard sms URI with a body parameter. Some iOS and Android scanner or messaging apps ignore the body. Opening the wa.me link shares its contents with WhatsApp. Generation itself never contacts either service. Verify the draft on target devices before sharing.
 
 ## Development
 
