@@ -106,7 +106,7 @@ selector.onchange = () => {
   }
   invalidate();
 };
-fields.oninput = invalidate;
+fields.addEventListener("input", invalidate, { capture: true });
 function invalidate() {
   submitted = false;
   current = null;
