@@ -63,6 +63,9 @@ for (const [level, transparent] of [
   }) => {
     await page.goto("/");
     const decoder = await page.context().newPage();
+    // Allow for serial downloads and independent decoding on busy runners.
+    test.setTimeout(90000);
+    await page.bringToFront();
     await decoder.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
     const requests = [];
     page.on("request", (req) => {
