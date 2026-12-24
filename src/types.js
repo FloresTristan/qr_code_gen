@@ -1,3 +1,4 @@
+import { vcardPayload } from "./vcard.js";
 import {
   emailPayload,
   internationalNumber,
@@ -68,4 +69,16 @@ export const types = {
   },
   sms: messagingType("SMS", smsPayload),
   whatsapp: messagingType("WhatsApp", whatsappPayload),
+  vcard: {
+    name: "Contact (vCard)",
+    label: "contact",
+    serialize(fields) {
+      const inputs = fields.querySelectorAll("[data-contact]");
+      return vcardPayload(
+        Object.fromEntries(
+          Array.from(inputs, (input) => [input.dataset.contact, input.value]),
+        ),
+      );
+    },
+  },
 };

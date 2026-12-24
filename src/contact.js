@@ -13,7 +13,7 @@ export function internationalNumber(input) {
 }
 
 const unsafeHeader = /[\p{Cc}\u2028\u2029]|%0[ad]/iu;
-export function emailPayload(recipient, subject = "", body = "") {
+export function emailAddress(recipient) {
   const address = recipient.trim();
   const [local, domain] = address.split("@");
   if (
@@ -25,6 +25,11 @@ export function emailPayload(recipient, subject = "", body = "") {
     )
   )
     throw Error("Enter one email address, such as name@example.com.");
+  return address;
+}
+
+export function emailPayload(recipient, subject = "", body = "") {
+  const [local, domain] = emailAddress(recipient).split("@");
   if (unsafeHeader.test(subject))
     throw Object.assign(Error("Use a single line for the subject."), {
       field: "#subject",

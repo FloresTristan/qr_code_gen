@@ -66,6 +66,7 @@ for (const [level, transparent, mode = "URL"] of [
   ["M", true],
   ["M", true, "text"],
   ["M", false, "wifi"],
+  ["M", false, "vcard"],
   ["M", false, "email"],
   ["M", false, "phone"],
   ["M", false, "sms"],
@@ -113,6 +114,34 @@ for (const [level, transparent, mode = "URL"] of [
         href = "tel:+12025550123";
       }
       await page.click("form button");
+      await expect(page.locator("#decode-result")).toContainText("matches");
+    } else if (mode === "vcard") {
+      await page.selectOption("#qr-type", mode);
+      const contact = {
+        name: "Zoë Li",
+        organization: "Lab, Inc.",
+        title: "Lead; QA",
+        phone: "+1 202 555 0123",
+        email: "zoe@example.com",
+        website: "example.com",
+        address: "Suite 1\nTest City",
+      };
+      for (const [key, value] of Object.entries(contact))
+        await page.fill("#vcard-" + key, value);
+      await page.click("form button");
+      href = [
+        "BEGIN:VCARD",
+        "VERSION:4.0",
+        "FN:Zoë Li",
+        "ORG:Lab\\, Inc.",
+        "TITLE:Lead\\; QA",
+        "TEL;VALUE=uri:tel:+12025550123",
+        "EMAIL:zoe@example.com",
+        "URL:https://example.com/",
+        "ADR:;;Suite 1\\nTest City;;;;",
+        "END:VCARD",
+        "",
+      ].join("\r\n");
       await expect(page.locator("#decode-result")).toContainText("matches");
     } else if (mode === "wifi") {
       await page.selectOption("#qr-type", "wifi");
@@ -232,11 +261,11 @@ for (const [level, transparent, mode = "URL"] of [
       ).toEqual([255, 253, 238, 255]);
     }
     expect(requests).toEqual([]);
-    if (mode === "sms" || mode === "whatsapp") {
+    if (["sms", "whatsapp", "vcard"].includes(mode)) {
       const stored = await page.evaluate(() =>
         JSON.stringify([localStorage, sessionStorage]),
       );
-      expect(stored).not.toMatch(/555|Café|Caf%C3%A9/);
+      expect(stored).not.toMatch(/555|Café|Caf%C3%A9|Zoë|zoe@example/);
     }
   });
 }

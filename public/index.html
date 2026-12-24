@@ -170,6 +170,63 @@
               <label for="whatsapp-message">Message (optional)</label>
               <textarea id="whatsapp-message" rows="4"></textarea>
             </div>
+            <div id="vcard-fields" class="contact" hidden>
+              <p id="contact-help">
+                Only the full name is required. Anyone with the code can read
+                the contact details.
+              </p>
+              <label for="vcard-name">Full name</label>
+              <input
+                id="vcard-name"
+                data-contact="name"
+                aria-describedby="contact-help error"
+                aria-required="true"
+                inputmode="text"
+              />
+              <label for="vcard-organization">Organization</label>
+              <input
+                id="vcard-organization"
+                data-contact="organization"
+                aria-describedby="contact-help error"
+                inputmode="text"
+              />
+              <label for="vcard-title">Job title</label>
+              <input
+                id="vcard-title"
+                data-contact="title"
+                aria-describedby="contact-help error"
+                inputmode="text"
+              />
+              <label for="vcard-phone">International phone number</label>
+              <input
+                id="vcard-phone"
+                data-contact="phone"
+                aria-describedby="contact-help error"
+                placeholder="+1 202 555 0123"
+                inputmode="tel"
+              />
+              <label for="vcard-email">Email address</label>
+              <input
+                id="vcard-email"
+                data-contact="email"
+                aria-describedby="contact-help error"
+                inputmode="email"
+              />
+              <label for="vcard-website">Website</label>
+              <input
+                id="vcard-website"
+                data-contact="website"
+                aria-describedby="contact-help error"
+                inputmode="url"
+              />
+              <label for="vcard-address">Postal address</label>
+              <textarea
+                id="vcard-address"
+                data-contact="address"
+                aria-describedby="contact-help error"
+                rows="3"
+              ></textarea>
+            </div>
           </div>
           <p role="alert" id="error"></p>
           <button>
