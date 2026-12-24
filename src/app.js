@@ -7,11 +7,14 @@ const ink = get("ink"),
   paper = get("paper"),
   url = get("url");
 let current, vector;
+let copyVersion = 0;
 
 function clear() {
+  copyVersion++;
+  get("copy-status").textContent = "";
   canvas.hidden = true;
   get("placeholder").hidden = false;
-  get("png").disabled = get("svg").disabled = true;
+  get("copy").disabled = get("png").disabled = get("svg").disabled = true;
   for (const id of ["destination", "warning", "error", "contrast"])
     get(id).textContent = "";
   url.removeAttribute("aria-invalid");
@@ -58,7 +61,7 @@ function render() {
       "Dense QR code. Choose at least " +
       [512, 1024, 2048].find((n) => n >= 4 * total) +
       " px or use SVG for easier scanning.";
-  get("png").disabled = get("svg").disabled = false;
+  get("copy").disabled = get("png").disabled = get("svg").disabled = false;
 }
 
 url.oninput = () => {
@@ -107,4 +110,33 @@ get("svg").onclick = () => {
   );
   download(href, "svg");
   setTimeout(() => URL.revokeObjectURL(href), 30000);
+};
+
+get("copy").onclick = async () => {
+  const version = ++copyVersion;
+  const status = get("copy-status");
+  if (!navigator.clipboard?.write || !window.ClipboardItem) {
+    status.textContent =
+      "Image copying is unavailable. Use Download PNG instead.";
+    return;
+  }
+
+  status.textContent = "Copying image…";
+  try {
+    // Start the write during the click, even when PNG encoding is asynchronous.
+    const png = new Promise((resolve, reject) => {
+      canvas.toBlob(
+        (blob) =>
+          blob ? resolve(blob) : reject(new Error("PNG encoding failed")),
+        "image/png",
+      );
+    });
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": png })]);
+    if (version === copyVersion)
+      status.textContent = "QR image copied to clipboard.";
+  } catch {
+    if (version === copyVersion)
+      status.textContent =
+        "Could not copy the image. Use Download PNG instead.";
+  }
 };
