@@ -418,7 +418,7 @@ summary {
 details label {
   margin-top: 14px;
 }
-.contact input,
+.contact input:not([type="checkbox"]),
 .contact textarea,
 #wifi-fields input:not([type="checkbox"]),
 #security,

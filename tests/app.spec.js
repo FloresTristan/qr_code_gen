@@ -66,6 +66,9 @@ for (const [level, transparent, mode = "URL"] of [
   ["M", true],
   ["M", true, "text"],
   ["M", false, "wifi"],
+  ["M", false, "location"],
+  ["M", false, "calendar"],
+  ["M", false, "calendar-day"],
   ["M", false, "vcard"],
   ["M", false, "email"],
   ["M", false, "phone"],
@@ -115,6 +118,41 @@ for (const [level, transparent, mode = "URL"] of [
       }
       await page.click("form button");
       await expect(page.locator("#decode-result")).toContainText("matches");
+    } else if (mode === "location") {
+      await page.selectOption("#qr-type", mode);
+      await page.fill("#latitude", "-33.555");
+      await page.fill("#longitude", "0");
+      await page.click("form button");
+      href = "geo:-33.555,0";
+    } else if (mode.startsWith("calendar")) {
+      await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
+      const uid = "11111111-1111-4111-8111-111111111111";
+      await page.evaluate((id) => (crypto.randomUUID = () => id), uid);
+      await page.selectOption("#qr-type", "calendar");
+      await page.fill("#event-title", "Café, Demo");
+      const day = mode === "calendar-day";
+      if (day) await page.check("#all-day");
+      await page.fill("#start", day ? "2028-02-29" : "2026-03-08T06:30");
+      await page.fill("#end", day ? "2028-02-29" : "2026-03-08T07:30");
+      await page.fill("#venue", "A;B");
+      await page.fill("#notes", "One\nTwo");
+      await page.click("form button");
+      href = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//QR Code Gen//EN",
+        "BEGIN:VEVENT",
+        "UID:" + uid,
+        "DTSTAMP:20260101T120000Z",
+        "SUMMARY:Café\\, Demo",
+        day ? "DTSTART;VALUE=DATE:20280229" : "DTSTART:20260308T063000Z",
+        day ? "DTEND;VALUE=DATE:20280301" : "DTEND:20260308T073000Z",
+        "LOCATION:A\\;B",
+        "DESCRIPTION:One\\nTwo",
+        "END:VEVENT",
+        "END:VCALENDAR",
+        "",
+      ].join("\r\n");
     } else if (mode === "vcard") {
       await page.selectOption("#qr-type", mode);
       const contact = {
@@ -261,7 +299,16 @@ for (const [level, transparent, mode = "URL"] of [
       ).toEqual([255, 253, 238, 255]);
     }
     expect(requests).toEqual([]);
-    if (["sms", "whatsapp", "vcard"].includes(mode)) {
+    if (
+      [
+        "sms",
+        "whatsapp",
+        "vcard",
+        "location",
+        "calendar",
+        "calendar-day",
+      ].includes(mode)
+    ) {
       const stored = await page.evaluate(() =>
         JSON.stringify([localStorage, sessionStorage]),
       );

@@ -227,6 +227,37 @@
                 rows="3"
               ></textarea>
             </div>
+
+            <div id="location-fields" class="contact" hidden>
+              <p>
+                Enter decimal degrees. Use negative values for south or west.
+              </p>
+              <label for="latitude">Latitude (−90 to 90)</label
+              ><input id="latitude" aria-describedby="error" />
+              <label for="longitude">Longitude (−180 to 180)</label
+              ><input id="longitude" aria-describedby="error" />
+            </div>
+            <div id="calendar-fields" class="contact" hidden>
+              <label for="event-title">Event title</label
+              ><input id="event-title" aria-describedby="error" />
+              <label><input type="checkbox" id="all-day" /> All day</label>
+              <p id="time-help">Enter both times in UTC.</p>
+              <label for="start">Start</label
+              ><input
+                id="start"
+                type="datetime-local"
+                aria-describedby="time-help error"
+              />
+              <label for="end">End</label
+              ><input
+                id="end"
+                type="datetime-local"
+                aria-describedby="time-help error"
+              />
+              <label for="venue">Location (optional)</label><input id="venue" />
+              <label for="notes">Notes (optional)</label
+              ><textarea id="notes"></textarea>
+            </div>
           </div>
           <p role="alert" id="error"></p>
           <button>

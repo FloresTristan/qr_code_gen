@@ -19,7 +19,7 @@ function activePanel() {
 const transparent = get("transparent");
 const margin = get("margin");
 const correction = get("correction");
-let submitted, current, vector;
+let submittedPayload, current, vector;
 let copyVersion = 0;
 
 function clear() {
@@ -116,6 +116,17 @@ window.addEventListener("pagehide", () => {
     invalidate();
   }
 });
+get("all-day").onchange = (event) => {
+  const allDay = event.target.checked;
+  for (const id of ["start", "end"]) {
+    const input = get(id);
+    input.value = "";
+    input.type = allDay ? "date" : "datetime-local";
+  }
+  get("time-help").textContent = allDay
+    ? "Include the last day of the event as the end date."
+    : "Enter both times in UTC.";
+};
 selector.onchange = () => {
   password.value = "";
   for (const panel of fields.children) {
@@ -125,13 +136,13 @@ selector.onchange = () => {
 };
 fields.addEventListener("input", invalidate, { capture: true });
 function invalidate() {
-  submitted = false;
+  submittedPayload = null;
   current = null;
   clear();
 }
 form.onsubmit = (event) => {
   event.preventDefault();
-  submitted = false;
+  submittedPayload = null;
   generate(true);
 };
 margin.oninput = () => {
@@ -139,15 +150,16 @@ margin.oninput = () => {
   if (current) render();
 };
 correction.onchange = () => {
-  if (submitted) generate(false);
+  if (submittedPayload) generate(false);
 };
 
 function generate(focusOnError) {
   current = null;
   clear();
   try {
-    const payload = types[selector.value].serialize(activePanel());
-    submitted = true;
+    const payload =
+      submittedPayload ?? types[selector.value].serialize(activePanel());
+    submittedPayload = payload;
     // Even a purely numeric symbol cannot exceed 7089 characters.
     if (payload.length > 7089) throw Error("too big");
     current = {
@@ -236,7 +248,7 @@ get("reset-design").onclick = () => {
   for (const color of [ink, paper]) {
     color.nextElementSibling.textContent = color.value.toUpperCase();
   }
-  if (submitted) generate(false);
+  if (submittedPayload) generate(false);
   else clear();
 };
 

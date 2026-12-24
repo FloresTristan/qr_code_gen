@@ -1,6 +1,6 @@
 # Linktile
 
-Free static QR codes for HTTP and HTTPS links, plain text, Wi-Fi networks, email, phone numbers, SMS, WhatsApp or vCard contacts. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
+Free static QR codes for HTTP and HTTPS links, plain text, Wi-Fi networks, email, phone numbers, SMS, WhatsApp, vCard contacts, locations or calendar events. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
 
 The app never fetches, logs or stores the submitted address. Each code contains the destination itself and has no generator expiry. Anyone with the image can read the URL, so avoid sharing private links.
 
@@ -9,6 +9,10 @@ Wi-Fi codes support WPA/WPA2, WEP, open and hidden networks. The password is mas
 Email accepts a single common ASCII address and optional Unicode subject and message. Phone requires + and the country code. Validation uses locally bundled libphonenumber-js metadata and cannot confirm reachability. Generating a code never sends email or places a call. Test scanning with the intended mail or dialer app.
 
 SMS and WhatsApp use international numbers and optional messages. SMS uses the standard sms URI with a body parameter. Some iOS and Android scanner or messaging apps ignore the body. Opening the wa.me link shares its contents with WhatsApp. Generation itself never contacts either service. Verify the draft on target devices before sharing.
+
+Location encodes manually entered decimal degrees as a geo URI. It never requests your position or loads a map.
+
+Calendar event exports iCalendar 2.0. Enter timed events in UTC, converting each endpoint separately across daylight saving changes. All-day dates have no time zone. Enter the last included date as the end. The file uses the following date as its exclusive end. Switching modes clears both dates. Check scanner and calendar app support before printing.
 
 Contact (vCard) encodes a vCard 4.0 record with a required full name. Organization, title, international phone, email, website and multiline postal address are optional. The address is stored in the street component. Test importing on the intended device before printing.
 
