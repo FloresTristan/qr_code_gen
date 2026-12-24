@@ -1,3 +1,4 @@
+import { wifiPayload } from "./wifi.js";
 import { normalize } from "./validation.js";
 
 // Each type owns its input panel and converts its fields to an exact QR payload.
@@ -14,6 +15,19 @@ export const types = {
       const value = fields.querySelector("#text").value;
       if (!value.trim()) throw Error("Enter some text first.");
       return value;
+    },
+  },
+  wifi: {
+    name: "Wi-Fi",
+    label: "network",
+    preview: () => "Wi-Fi connection details encoded",
+    serialize(fields) {
+      return wifiPayload(
+        fields.querySelector("#ssid").value,
+        fields.querySelector("#security").value,
+        fields.querySelector("#wifi-password").value,
+        fields.querySelector("#hidden-network").checked,
+      );
     },
   },
 };

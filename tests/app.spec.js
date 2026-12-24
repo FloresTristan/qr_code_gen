@@ -60,15 +60,16 @@ for (const width of [360, 768, 1280])
     await expect(page.locator("#png")).toBeDisabled();
   });
 
-for (const [level, transparent, textMode] of [
+for (const [level, transparent, mode = "URL"] of [
   ["M", false],
   ["M", true],
-  ["M", true, true],
+  ["M", true, "text"],
+  ["M", false, "wifi"],
   ["L", false],
   ["Q", false],
   ["H", false],
 ]) {
-  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${textMode ? "text" : "URL"} locally`, async ({
+  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${mode} locally`, async ({
     page,
   }) => {
     await page.goto("/");
@@ -81,10 +82,21 @@ for (const [level, transparent, textMode] of [
     page.on("request", (req) => {
       if (/^https?:/.test(req.url())) requests.push(req.url());
     });
-    const href = textMode
-      ? "  Café 🌿\n<hello>  "
-      : "https://example.com/a?x=1&y=%20#section";
-    if (textMode) {
+    const href =
+      mode === "wifi"
+        ? "WIFI:T:WPA;S:Demo\\;Guest;P:sample\\:123;H:true;;"
+        : mode === "text"
+          ? "  Café 🌿\n<hello>  "
+          : "https://example.com/a?x=1&y=%20#section";
+    if (mode === "wifi") {
+      await page.selectOption("#qr-type", "wifi");
+      await page.fill("#ssid", "Demo;Guest");
+      await page.fill("#wifi-password", "sample:123");
+      await page.check("#hidden-network");
+      await page.click("form button");
+      await expect(page.locator("#decode-result")).toContainText("matches");
+      await expect(page.locator("body")).not.toContainText("sample:123");
+    } else if (mode === "text") {
       await page.selectOption("#qr-type", "text");
       await page.fill("#text", href);
       await page.click("form button");
@@ -92,7 +104,9 @@ for (const [level, transparent, textMode] of [
       await page.fill("#url", href);
       await page.keyboard.press("Enter");
     }
-    await expect(page.locator("#destination")).toContainText(href);
+    await expect(page.locator("#destination")).toContainText(
+      mode === "wifi" ? "Wi-Fi connection details encoded" : href,
+    );
     await page.fill("#ink", "#cccccc");
     await expect(page.locator("#png")).toBeDisabled();
     await page.fill("#ink", "#201044");
@@ -111,7 +125,7 @@ for (const [level, transparent, textMode] of [
     const margin = transparent ? 12 : 4;
     if (transparent) await page.locator("#margin").fill(String(margin));
     const formats =
-      transparent || level !== "M"
+      transparent || mode === "wifi" || level !== "M"
         ? [
             ["png", 512],
             ["svg", 512],
