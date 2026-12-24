@@ -1,3 +1,4 @@
+import { trackRequests } from "./network.js";
 import QR from "qrcode";
 import { test, expect } from "@playwright/test";
 import { normalize } from "../src/validation.js";
@@ -81,10 +82,7 @@ for (const [level, transparent, mode = "URL"] of [
     test.setTimeout(90000);
     await page.bringToFront();
     await decoder.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
-    const requests = [];
-    page.on("request", (req) => {
-      if (/^https?:/.test(req.url())) requests.push(req.url());
-    });
+    const requests = trackRequests(page);
     let href =
       mode === "wifi"
         ? "WIFI:T:WPA;S:Demo\\;Guest;P:sample\\:123;H:true;;"

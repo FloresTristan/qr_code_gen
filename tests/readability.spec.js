@@ -1,3 +1,4 @@
+import { trackRequests } from "./network.js";
 import { test, expect } from "@playwright/test";
 
 test("local readability follows the rendered image and clears stale checks", async ({
@@ -5,8 +6,7 @@ test("local readability follows the rendered image and clears stale checks", asy
 }) => {
   // Let startup requests, including the favicon, settle before tracking QR activity.
   await page.goto("/", { waitUntil: "networkidle" });
-  const requests = [];
-  page.on("request", (request) => requests.push(request.url()));
+  const requests = trackRequests(page);
   const status = page.locator("#decode-result");
   const panel = page.locator("#readability");
   await expect(panel).toBeHidden();
