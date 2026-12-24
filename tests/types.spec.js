@@ -34,3 +34,22 @@ test("switching types invalidates output but keeps design settings", async ({
     "https://example.com/",
   );
 });
+
+test("plain text is literal, preserves whitespace and rejects oversized content", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.selectOption("#qr-type", "text");
+  const text = "  example.com\n<img src=x> 🌿  ";
+  await page.fill("#text", text);
+  await page.click("form button");
+  expect(await page.locator("#destination").textContent()).toBe(
+    "Encoded text • " + text,
+  );
+  await expect(page.locator("#destination img")).toHaveCount(0);
+  await page.fill("#text", "🌿".repeat(900));
+  await page.click("form button");
+  await expect(page.locator("#error")).toContainText("capacity");
+  await expect(page.locator("#png")).toBeDisabled();
+  await expect(page.locator("#svg")).toBeDisabled();
+});
