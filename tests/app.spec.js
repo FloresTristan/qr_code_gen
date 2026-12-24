@@ -90,6 +90,8 @@ for (const [level, transparent] of [
     const correction = page.getByLabel("Error correction");
     await expect(correction).toHaveValue("M");
     await correction.selectOption(level);
+    const margin = transparent ? 12 : 4;
+    if (transparent) await page.locator("#margin").fill(String(margin));
     const formats =
       transparent || level !== "M"
         ? [
@@ -143,7 +145,20 @@ for (const [level, transparent] of [
       expect(decoded.version).toBe(
         QR.create(href, { errorCorrectionLevel: level }).version,
       );
-      expect(decoded.location.topLeftCorner.x).toBeGreaterThan(45);
+      const modules = 17 + 4 * decoded.version;
+      const total = modules + 2 * margin;
+      const inset =
+        type === "svg"
+          ? (margin * size) / total
+          : Math.floor((size - modules * Math.floor(size / total)) / 2);
+      // The decoder inspects a 512px raster of each downloaded file.
+      const expected = (inset * 512) / size;
+      for (const edge of [
+        decoded.location.topLeftCorner.x,
+        decoded.location.topLeftCorner.y,
+      ]) {
+        expect(Math.abs(edge - expected)).toBeLessThan(3);
+      }
     }
     if (transparent) {
       await toggle.uncheck();
@@ -197,4 +212,28 @@ test("capacity failure disables stale exports and recovers on level change", asy
   await page.fill("#url", "example.org");
   await level.selectOption("Q");
   await expect(page.locator("#png")).toBeDisabled();
+});
+
+test("quiet zone updates preview density and stops at four modules", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.fill("#url", "example.com/" + "a".repeat(100));
+  await page.click("form button");
+  await page.getByText("256 px", { exact: true }).click();
+  await page.locator("summary").click();
+  const margin = page.getByRole("slider", { name: "Quiet zone (margin)" });
+  const preview = () => page.locator("canvas").evaluate((c) => c.toDataURL());
+  await expect(margin).toHaveValue("4");
+  const initial = await preview();
+  await expect(page.locator("#warning")).toBeEmpty();
+  await margin.press("End");
+  await expect(page.locator("#margin-value")).toHaveText("16 modules");
+  await expect(page.locator("#warning")).toContainText("512 px");
+  expect((await preview()) === initial).toBe(false);
+  await margin.press("Home");
+  await margin.press("ArrowLeft");
+  await expect(margin).toHaveValue("4");
+  await expect(page.locator("#warning")).toBeEmpty();
+  expect((await preview()) === initial).toBe(true);
 });

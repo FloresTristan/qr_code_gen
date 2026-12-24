@@ -120,6 +120,23 @@
               Higher levels help a damaged code scan, but can make it denser and
               leave less room for long URLs.
             </p>
+            <label for="margin">Quiet zone (margin)</label>
+            <div class="margin-control">
+              <input
+                type="range"
+                id="margin"
+                min="4"
+                max="16"
+                step="1"
+                value="4"
+                aria-describedby="margin-help"
+              />
+              <output for="margin" id="margin-value">4 modules</output>
+            </div>
+            <p id="margin-help">
+              Each module is one QR square. Keep at least four clear on every
+              side so scanners can find the code.
+            </p>
           </details>
         </form>
         <section aria-label="QR code preview">

@@ -411,7 +411,28 @@ details label {
   font: inherit;
   margin-top: 6px;
 }
+#margin-help,
 #correction-help {
   color: #595970;
   margin: 8px 0 0;
+}
+.margin-control {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+#margin {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  margin: 0;
+  accent-color: var(--violet);
+  cursor: pointer;
+}
+#margin-value {
+  min-width: 6em;
+  text-align: right;
+  font-weight: 700;
+  color: var(--violet);
 }

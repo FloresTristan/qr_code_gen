@@ -7,6 +7,7 @@ const ink = get("ink"),
   paper = get("paper"),
   url = get("url");
 const transparent = get("transparent");
+const margin = get("margin");
 const correction = get("correction");
 let submittedUrl, current, vector;
 let copyVersion = 0;
@@ -38,7 +39,8 @@ function render() {
     href,
   } = current;
   const width = Number(form.elements.size.value);
-  const total = size + 8;
+  const border = margin.valueAsNumber;
+  const total = size + 2 * border;
   const step = Math.floor(width / total);
   const offset = Math.floor((width - size * step) / 2);
   canvas.width = canvas.height = width;
@@ -56,7 +58,7 @@ function render() {
     const x = i % size,
       y = Math.floor(i / size);
     ctx.fillRect(offset + x * step, offset + y * step, step, step);
-    path += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
+    path += "M" + (x + border) + " " + (y + border) + "h1v1h-1z";
   });
   vector = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges">${background}<path fill="${dark}" d="${path}"/></svg>`;
   canvas.hidden = false;
@@ -86,6 +88,10 @@ form.onsubmit = (event) => {
   event.preventDefault();
   submittedUrl = null;
   generate(true);
+};
+margin.oninput = () => {
+  get("margin-value").value = margin.value + " modules";
+  if (current) render();
 };
 correction.onchange = () => {
   if (submittedUrl) generate(false);
