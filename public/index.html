@@ -5,12 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+      content="default-src 'self'; connect-src 'self' https://vitals.vercel-insights.com; script-src 'self' 'unsafe-inline' https://va.vercel-scripts.com; form-action 'none'; base-uri 'none'; object-src 'none'"
     />
     <title>Linktile — Free QR Code Generator</title>
     <link rel="icon" href="mark.svg" />
     <link rel="stylesheet" href="style.css" />
     <script defer src="app.js"></script>
+    <script>
+      window.va =
+        window.va ||
+        function () {
+          (window.vaq = window.vaq || []).push(arguments);
+        };
+    </script>
+    <script defer src="/_vercel/insights/script.js"></script>
   </head>
   <body>
     <header>
