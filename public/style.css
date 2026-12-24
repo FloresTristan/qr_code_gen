@@ -360,3 +360,32 @@ p:empty {
     gap: 4px;
   }
 }
+.transparency {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  cursor: pointer;
+}
+#transparent {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--violet);
+}
+.color:has(:disabled) {
+  background: #f2f2f6;
+  color: #65637b;
+}
+#paper:disabled {
+  cursor: not-allowed;
+}
+.checkerboard {
+  background: repeating-conic-gradient(#fff 0 25%, #e4e4ed 0 50%) 0 0 / 20px
+    20px;
+}
+#surface {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #474566;
+}

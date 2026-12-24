@@ -6,6 +6,7 @@ const canvas = document.querySelector("canvas");
 const ink = get("ink"),
   paper = get("paper"),
   url = get("url");
+const transparent = get("transparent");
 let current, vector;
 let copyVersion = 0;
 
@@ -24,7 +25,7 @@ function clear() {
 function render() {
   clear();
   const dark = ink.value,
-    light = paper.value;
+    light = transparent.checked ? "#ffffff" : paper.value;
   if (!readable(dark, light)) {
     get("contrast").textContent =
       "Use a darker foreground and lighter background for at least 4.5:1 contrast.";
@@ -41,8 +42,12 @@ function render() {
   const offset = Math.floor((width - size * step) / 2);
   canvas.width = canvas.height = width;
   const ctx = canvas.getContext("2d");
-  ctx.fillStyle = light;
-  ctx.fillRect(0, 0, width, width);
+  let background = "";
+  if (!transparent.checked) {
+    ctx.fillStyle = light;
+    ctx.fillRect(0, 0, width, width);
+    background = `<rect width="100%" height="100%" fill="${light}"/>`;
+  }
   ctx.fillStyle = dark;
   let path = "";
   data.forEach((bit, i) => {
@@ -52,7 +57,7 @@ function render() {
     ctx.fillRect(offset + x * step, offset + y * step, step, step);
     path += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
   });
-  vector = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges"><rect width="100%" height="100%" fill="${light}"/><path fill="${dark}" d="${path}"/></svg>`;
+  vector = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges">${background}<path fill="${dark}" d="${path}"/></svg>`;
   canvas.hidden = false;
   get("placeholder").hidden = true;
   get("destination").textContent = "Encoded URL • " + href;
@@ -63,6 +68,13 @@ function render() {
       " px or use SVG for easier scanning.";
   get("copy").disabled = get("png").disabled = get("svg").disabled = false;
 }
+
+transparent.onchange = () => {
+  paper.disabled = transparent.checked;
+  get("surface").hidden = !transparent.checked;
+  canvas.classList.toggle("checkerboard", transparent.checked);
+  render();
+};
 
 url.oninput = () => {
   current = null;
