@@ -389,3 +389,29 @@ p:empty {
   font-size: 14px;
   color: #474566;
 }
+details {
+  margin-top: 20px;
+  font-size: 14px;
+}
+summary {
+  color: var(--violet);
+  font-weight: 700;
+  cursor: pointer;
+}
+details label {
+  margin-top: 14px;
+}
+#correction {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+  color: inherit;
+  font: inherit;
+  margin-top: 6px;
+}
+#correction-help {
+  color: #595970;
+  margin: 8px 0 0;
+}

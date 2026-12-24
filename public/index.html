@@ -107,6 +107,20 @@
               >
             </div>
           </fieldset>
+          <details>
+            <summary>Advanced settings</summary>
+            <label for="correction">Error correction</label>
+            <select id="correction" aria-describedby="correction-help">
+              <option value="L">L — Low</option>
+              <option value="M" selected>M — Medium (default)</option>
+              <option value="Q">Q — Quartile</option>
+              <option value="H">H — High</option>
+            </select>
+            <p id="correction-help">
+              Higher levels help a damaged code scan, but can make it denser and
+              leave less room for long URLs.
+            </p>
+          </details>
         </form>
         <section aria-label="QR code preview">
           <div class="stage">
