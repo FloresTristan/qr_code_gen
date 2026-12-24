@@ -436,3 +436,27 @@ details label {
   font-weight: 700;
   color: var(--violet);
 }
+#reset-design {
+  background: transparent;
+  color: var(--violet);
+  border: 1px solid var(--line);
+  font-size: 14px;
+  height: 42px;
+}
+#reset-design:hover {
+  background: #f2efff;
+}
+[for="filename"] {
+  margin: 18px 0 6px;
+}
+#filename {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: white;
+}
+#filename-help {
+  margin-top: 6px;
+  color: #595970;
+}

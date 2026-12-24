@@ -1,3 +1,4 @@
+import { downloadName } from "./filename.js";
 import QR from "qrcode";
 import { normalize, readable } from "./validation.js";
 const get = (id) => document.getElementById(id);
@@ -132,7 +133,7 @@ for (const radio of form.elements.size)
   };
 function download(href, extension) {
   const link = document.createElement("a");
-  link.download = "qr-code." + extension;
+  link.download = downloadName(get("filename").value, extension);
   link.href = href;
   link.click();
 }
@@ -172,4 +173,19 @@ get("copy").onclick = async () => {
       status.textContent =
         "Could not copy the image. Use Download PNG instead.";
   }
+};
+
+get("reset-design").onclick = () => {
+  const destination = url.value;
+  form.reset();
+  url.value = destination;
+  paper.disabled = false;
+  get("surface").hidden = true;
+  canvas.classList.remove("checkerboard");
+  get("margin-value").value = margin.value + " modules";
+  for (const color of [ink, paper]) {
+    color.nextElementSibling.textContent = color.value.toUpperCase();
+  }
+  if (submittedUrl) generate(false);
+  else clear();
 };
