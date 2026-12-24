@@ -35,6 +35,13 @@ for (const width of [360, 768, 1280])
     await page.keyboard.press("Tab");
     await expect(page.locator("#theme")).toBeFocused();
     await page.keyboard.press("Tab");
+    const selector = page.getByLabel("QR type");
+    await expect(selector).toBeFocused();
+    await expect(selector).toHaveValue("website");
+    await selector.press("ArrowDown");
+    await expect(page.locator("#text")).toBeVisible();
+    await selector.press("ArrowUp");
+    await page.keyboard.press("Tab");
     await expect(page.locator("#url")).toBeFocused();
     await page.keyboard.type("example.com/");
     await page.keyboard.insertText("a".repeat(900));
@@ -53,14 +60,15 @@ for (const width of [360, 768, 1280])
     await expect(page.locator("#png")).toBeDisabled();
   });
 
-for (const [level, transparent] of [
+for (const [level, transparent, textMode] of [
   ["M", false],
   ["M", true],
+  ["M", true, true],
   ["L", false],
   ["Q", false],
   ["H", false],
 ]) {
-  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode the exact URL locally`, async ({
+  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${textMode ? "text" : "URL"} locally`, async ({
     page,
   }) => {
     await page.goto("/");
@@ -73,9 +81,17 @@ for (const [level, transparent] of [
     page.on("request", (req) => {
       if (/^https?:/.test(req.url())) requests.push(req.url());
     });
-    const href = "https://example.com/a?x=1&y=%20#section";
-    await page.fill("#url", href);
-    await page.keyboard.press("Enter");
+    const href = textMode
+      ? "  Café 🌿\n<hello>  "
+      : "https://example.com/a?x=1&y=%20#section";
+    if (textMode) {
+      await page.selectOption("#qr-type", "text");
+      await page.fill("#text", href);
+      await page.click("form button");
+    } else {
+      await page.fill("#url", href);
+      await page.keyboard.press("Enter");
+    }
     await expect(page.locator("#destination")).toContainText(href);
     await page.fill("#ink", "#cccccc");
     await expect(page.locator("#png")).toBeDisabled();

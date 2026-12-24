@@ -47,25 +47,41 @@
       </label>
     </header>
     <main>
-      <h1>Turn any link into a <em>QR code.</em></h1>
+      <h1>Turn a link or text into a <em>QR code.</em></h1>
       <p class="tag">Free to use. No sign-ups. No expiration.</p>
       <article>
         <form autocomplete="off">
-          <label for="url">Website URL</label>
-          <div class="field">
-            <svg viewBox="0 0 24 24">
-              <path
-                d="m10 13 4-4m-5 1 5-5a4 4 0 0 1 6 6l-3 3m-2 0-5 5a4 4 0 0 1-6-6l3-3"
-              /></svg
-            ><input
-              id="url"
-              type="text"
-              inputmode="url"
-              autocapitalize="none"
-              spellcheck="false"
-              placeholder="https://example.com"
-              aria-describedby="error"
-            />
+          <label for="qr-type">QR type</label>
+          <select id="qr-type"></select>
+          <div id="payload-fields">
+            <div id="website-fields">
+              <label for="url">Website URL</label>
+              <div class="field">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="m10 13 4-4m-5 1 5-5a4 4 0 0 1 6 6l-3 3m-2 0-5 5a4 4 0 0 1-6-6l3-3"
+                  /></svg
+                ><input
+                  id="url"
+                  type="text"
+                  inputmode="url"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  placeholder="https://example.com"
+                  aria-describedby="error"
+                />
+              </div>
+            </div>
+            <div id="text-fields" hidden>
+              <label for="text">Plain text</label>
+              <textarea
+                id="text"
+                rows="4"
+                placeholder="Enter your message"
+                aria-describedby="error"
+                spellcheck="false"
+              ></textarea>
+            </div>
           </div>
           <p role="alert" id="error"></p>
           <button>

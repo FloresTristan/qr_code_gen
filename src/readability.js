@@ -18,12 +18,14 @@ export function verifyImage(canvas, expected) {
   return result.data === expected ? "match" : "mismatch";
 }
 
-const messages = {
-  match: "Decoded URL matches exactly.",
-  mismatch: "Decoded URL differs. Regenerate before sharing.",
-  unreadable: "Could not decode. Try a larger PNG or stronger contrast.",
-  unavailable: "Readability check unavailable. Test with a phone.",
-};
+function messages(label) {
+  return {
+    match: `Decoded ${label} matches exactly.`,
+    mismatch: `Decoded ${label} differs. Regenerate before sharing.`,
+    unreadable: "Could not decode. Try a larger PNG or stronger contrast.",
+    unavailable: "Readability check unavailable. Test with a phone.",
+  };
+}
 
 let pending;
 const panel = document.getElementById("readability");
@@ -36,7 +38,7 @@ export function clearReadability() {
   document.getElementById("metrics").textContent = "";
 }
 
-export function checkReadability(canvas, expected, ratio, step, border) {
+export function checkReadability(canvas, expected, ratio, step, border, label) {
   panel.hidden = false;
   document.getElementById("metrics").textContent =
     `Contrast ${ratio.toFixed(1)}:1 · ${step} px per module · Margin ${border} modules`;
@@ -51,6 +53,6 @@ export function checkReadability(canvas, expected, ratio, step, border) {
       state = "unavailable";
     }
     result.dataset.state = state;
-    result.textContent = messages[state];
+    result.textContent = messages(label)[state];
   }, 200);
 }

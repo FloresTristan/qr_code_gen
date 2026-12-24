@@ -124,6 +124,7 @@ legend {
   display: block;
   padding: 0;
 }
+[for="text"],
 [for="url"] {
   font-size: 17px;
 }
@@ -417,6 +418,8 @@ summary {
 details label {
   margin-top: 14px;
 }
+#qr-type,
+#text,
 #correction {
   width: 100%;
   padding: 10px;
@@ -529,4 +532,18 @@ summary:focus-visible,
   header span {
     display: none;
   }
+}
+#qr-type {
+  margin-bottom: 16px;
+}
+#text {
+  resize: vertical;
+  font-size: 16px;
+}
+#text:focus-visible {
+  outline: 3px solid var(--violet);
+  outline-offset: 3px;
+}
+#destination {
+  white-space: pre-wrap;
 }
