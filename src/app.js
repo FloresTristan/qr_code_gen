@@ -1,17 +1,25 @@
 import { checkReadability, clearReadability } from "./readability.js";
 import { downloadName } from "./filename.js";
 import QR from "qrcode";
-import { normalize, contrastRatio } from "./validation.js";
+import { types } from "./types.js";
+import { contrastRatio } from "./validation.js";
 const get = (id) => document.getElementById(id);
 const form = document.querySelector("form");
 const canvas = document.querySelector("canvas");
 const ink = get("ink"),
-  paper = get("paper"),
-  url = get("url");
+  paper = get("paper");
+const selector = get("qr-type");
+const fields = get("payload-fields");
+for (const [id, type] of Object.entries(types)) {
+  selector.add(new Option(type.name, id));
+}
+function activePanel() {
+  return get(selector.value + "-fields");
+}
 const transparent = get("transparent");
 const margin = get("margin");
 const correction = get("correction");
-let submittedUrl, current, vector;
+let submitted, current, vector;
 let copyVersion = 0;
 
 function clear() {
@@ -23,7 +31,7 @@ function clear() {
   get("copy").disabled = get("png").disabled = get("svg").disabled = true;
   for (const id of ["destination", "warning", "error", "contrast"])
     get(id).textContent = "";
-  url.removeAttribute("aria-invalid");
+  fields.querySelector("[aria-invalid]")?.removeAttribute("aria-invalid");
   vector = null;
 }
 
@@ -40,7 +48,7 @@ function render() {
   if (!current) return;
   const {
     modules: { size, data },
-    href,
+    payload,
   } = current;
   const width = Number(form.elements.size.value);
   const border = margin.valueAsNumber;
@@ -67,8 +75,16 @@ function render() {
   vector = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges">${background}<path fill="${dark}" d="${path}"/></svg>`;
   canvas.hidden = false;
   get("placeholder").hidden = true;
-  get("destination").textContent = "Encoded URL • " + href;
-  checkReadability(canvas, href, ratio, step, border);
+  get("destination").textContent =
+    "Encoded " + types[selector.value].label + " • " + payload;
+  checkReadability(
+    canvas,
+    payload,
+    ratio,
+    step,
+    border,
+    types[selector.value].label,
+  );
   if (step < 4)
     get("warning").textContent =
       "Dense QR code. Choose at least " +
@@ -84,14 +100,21 @@ transparent.onchange = () => {
   if (current) render();
 };
 
-url.oninput = () => {
-  submittedUrl = null;
+selector.onchange = () => {
+  for (const panel of fields.children) {
+    panel.hidden = panel !== activePanel();
+  }
+  invalidate();
+};
+fields.oninput = invalidate;
+function invalidate() {
+  submitted = false;
   current = null;
   clear();
-};
+}
 form.onsubmit = (event) => {
   event.preventDefault();
-  submittedUrl = null;
+  submitted = false;
   generate(true);
 };
 margin.oninput = () => {
@@ -99,28 +122,29 @@ margin.oninput = () => {
   if (current) render();
 };
 correction.onchange = () => {
-  if (submittedUrl) generate(false);
+  if (submitted) generate(false);
 };
 
 function generate(focusOnError) {
   current = null;
   clear();
   try {
-    const href = normalize(url.value);
-    submittedUrl = href;
+    const payload = types[selector.value].serialize(activePanel());
+    submitted = true;
     // Even a purely numeric symbol cannot exceed 7089 characters.
-    if (href.length > 7089) throw Error("too big");
+    if (payload.length > 7089) throw Error("too big");
     current = {
-      href,
-      modules: QR.create(href, { errorCorrectionLevel: correction.value })
+      payload,
+      modules: QR.create(payload, { errorCorrectionLevel: correction.value })
         .modules,
     };
   } catch (error) {
     get("error").textContent = error.message.includes("too big")
-      ? `This URL exceeds QR capacity at level ${correction.value}. Shorten it${correction.value === "L" ? "" : " or choose a lower level"}.`
+      ? `This content exceeds QR capacity at level ${correction.value}. Shorten it${correction.value === "L" ? "" : " or choose a lower level"}.`
       : error.message;
-    url.setAttribute("aria-invalid", "true");
-    if (focusOnError) url.focus();
+    const input = activePanel().querySelector("input, textarea, select");
+    input.setAttribute("aria-invalid", "true");
+    if (focusOnError) input.focus();
     return;
   }
   render();
@@ -180,9 +204,12 @@ get("copy").onclick = async () => {
 };
 
 get("reset-design").onclick = () => {
-  const destination = url.value;
-  form.reset();
-  url.value = destination;
+  // Reset design controls only. Keep the selected type and its content.
+  for (const control of [ink, paper, margin])
+    control.value = control.defaultValue;
+  transparent.checked = transparent.defaultChecked;
+  correction.value = correction.querySelector("[selected]").value;
+  for (const radio of form.elements.size) radio.checked = radio.defaultChecked;
   paper.disabled = false;
   get("surface").hidden = true;
   canvas.classList.remove("checkerboard");
@@ -190,7 +217,7 @@ get("reset-design").onclick = () => {
   for (const color of [ink, paper]) {
     color.nextElementSibling.textContent = color.value.toUpperCase();
   }
-  if (submittedUrl) generate(false);
+  if (submitted) generate(false);
   else clear();
 };
 

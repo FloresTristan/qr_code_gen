@@ -1,6 +1,6 @@
 # Linktile
 
-Free static QR codes for HTTP and HTTPS links. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
+Free static QR codes for HTTP and HTTPS links or plain text. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
 
 The app never fetches, logs or stores the submitted address. Each code contains the destination itself and has no generator expiry. Anyone with the image can read the URL, so avoid sharing private links.
 
@@ -17,9 +17,11 @@ npm start
 
 ## Design and checks
 
+Each entry in `src/types.js` defines a QR type and serializes its input panel to a string. Add the matching `<type>-fields` panel inside `#payload-fields`. Type and content changes invalidate the preview. All formats share rendering, readability checks and exports.
+
 Theme defaults to System and tracks device appearance. Light and Dark overrides are stored locally when available. Switching themes leaves preview and export colors unchanged.
 
-The browser checks the rendered PNG pixels against the exact encoded URL after a brief pause. Transparent images are checked on white. The panel reports contrast, pixels per module and the selected margin. Test the final print or display with a phone even when the decoded URL matches.
+The browser checks the rendered PNG pixels against the exact encoded content after a brief pause. Transparent images are checked on white. The panel reports contrast, pixels per module and the selected margin. Test the final print or display with a phone even when the decoded URL matches.
 
 The MVP uses vanilla JavaScript and a local bundle. Both exports use the same QR matrix. Advanced settings offer L, M (default), Q and H error correction. Higher levels improve damage tolerance at the cost of capacity. Adjust the quiet zone from 4 (default) to 16 modules per side in Advanced settings. PNG uses centered whole-pixel modules with at least four blank modules per edge. SVG uses a scalable viewBox. A 4.5 to 1 minimum contrast and warnings below four pixels per module are practical safeguards. Always scan before printing.
 
