@@ -53,6 +53,6 @@ function luminance(hex) {
     });
   return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
-export function readable(ink, paper) {
-  return (luminance(paper) + 0.05) / (luminance(ink) + 0.05) >= 4.5;
+export function contrastRatio(ink, paper) {
+  return (luminance(paper) + 0.05) / (luminance(ink) + 0.05);
 }

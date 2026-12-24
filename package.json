@@ -8,13 +8,13 @@
     "test": "playwright test"
   },
   "dependencies": {
+    "jsqr": "^1.4.0",
     "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
     "@playwright/test": "^1.66.1",
     "esbuild": "^0.28.2",
-    "jsqr": "^1.4.0",
     "prettier": "^3.10.3"
   }
 }
