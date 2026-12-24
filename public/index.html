@@ -138,6 +138,7 @@
               side so scanners can find the code.
             </p>
           </details>
+          <button type="button" id="reset-design">Reset design</button>
         </form>
         <section aria-label="QR code preview">
           <div class="stage">
@@ -165,6 +166,19 @@
           </div>
           <button id="copy" type="button" disabled>Copy image</button>
           <p id="copy-status" role="status"></p>
+          <label for="filename">Download filename (optional)</label>
+          <input
+            id="filename"
+            type="text"
+            maxlength="80"
+            placeholder="qr-code"
+            autocomplete="off"
+            spellcheck="false"
+            aria-describedby="filename-help"
+          />
+          <small id="filename-help"
+            >The file extension is added automatically.</small
+          >
           <div class="pair">
             <button id="png" disabled>
               <svg viewBox="0 0 24 24">
