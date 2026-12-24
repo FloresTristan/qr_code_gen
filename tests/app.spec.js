@@ -74,7 +74,8 @@ for (const [level, transparent, mode = "URL"] of [
   test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${mode} locally`, async ({
     page,
   }) => {
-    await page.goto("/");
+    // Finish loading static assets before observing QR generation traffic.
+    await page.goto("/", { waitUntil: "networkidle" });
     const decoder = await page.context().newPage();
     // Allow for serial downloads and independent decoding on busy runners.
     test.setTimeout(90000);
