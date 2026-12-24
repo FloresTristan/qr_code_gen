@@ -1,3 +1,4 @@
+import { emailPayload, internationalNumber } from "../src/contact.js";
 import { wifiPayload } from "../src/wifi.js";
 import { test, expect } from "@playwright/test";
 
@@ -93,4 +94,32 @@ test("Wi-Fi format handles escaped fields, open networks and invalid settings", 
   expect(() => wifiPayload("🌿".repeat(9), "WPA", "test", false)).toThrow();
   expect(() => wifiPayload("Guest", "invalid", "test", false)).toThrow();
   expect(() => wifiPayload("Guest", "WEP", "", false)).toThrow();
+});
+
+test("email omits blank options and blocks header injection", () => {
+  const to = "test@example.com";
+  expect(emailPayload(to, " ", "")).toBe("mailto:" + to);
+  expect(emailPayload(to, "", "a&b")).toBe("mailto:" + to + "?body=a%26b");
+  for (const bad of [
+    "",
+    "a..b@example.com",
+    "a@-example.com",
+    "test@example.com?cc=a@example.com",
+    to + "\r\nBcc:x@example.com",
+  ])
+    expect(() => emailPayload(bad)).toThrow();
+  for (const bad of ["hello\nCc:x", "Hello%0D%0ABcc:x"])
+    expect(() => emailPayload(to, bad)).toThrow();
+});
+test("international numbers require a valid country code and number", () => {
+  expect(internationalNumber("+44 20 7946 0123")).toBe("+442079460123");
+  for (const bad of [
+    "",
+    "2025550123",
+    "+999123456789",
+    "+1 202",
+    "++12025550123",
+    "+12025550123;ext=5",
+  ])
+    expect(() => internationalNumber(bad)).toThrow();
 });

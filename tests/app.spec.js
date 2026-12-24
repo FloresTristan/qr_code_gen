@@ -1,3 +1,4 @@
+import { trackRequests } from "./network.js";
 import QR from "qrcode";
 import { test, expect } from "@playwright/test";
 import { normalize } from "../src/validation.js";
@@ -65,6 +66,8 @@ for (const [level, transparent, mode = "URL"] of [
   ["M", true],
   ["M", true, "text"],
   ["M", false, "wifi"],
+  ["M", false, "email"],
+  ["M", false, "phone"],
   ["L", false],
   ["Q", false],
   ["H", false],
@@ -72,23 +75,35 @@ for (const [level, transparent, mode = "URL"] of [
   test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${mode} locally`, async ({
     page,
   }) => {
-    await page.goto("/");
+    // Finish loading static assets before observing QR generation traffic.
+    await page.goto("/", { waitUntil: "networkidle" });
     const decoder = await page.context().newPage();
     // Allow for serial downloads and independent decoding on busy runners.
     test.setTimeout(90000);
     await page.bringToFront();
     await decoder.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
-    const requests = [];
-    page.on("request", (req) => {
-      if (/^https?:/.test(req.url())) requests.push(req.url());
-    });
-    const href =
+    const requests = trackRequests(page);
+    let href =
       mode === "wifi"
         ? "WIFI:T:WPA;S:Demo\\;Guest;P:sample\\:123;H:true;;"
         : mode === "text"
           ? "  Café 🌿\n<hello>  "
           : "https://example.com/a?x=1&y=%20#section";
-    if (mode === "wifi") {
+    if (mode === "email" || mode === "phone") {
+      await page.selectOption("#qr-type", mode);
+      if (mode === "email") {
+        await page.fill("#recipient", "test+qr@example.com");
+        await page.fill("#subject", "Café & tea");
+        await page.fill("#message", "Hello 🌿\n50% + #1");
+        href =
+          "mailto:test%2Bqr@example.com?subject=Caf%C3%A9%20%26%20tea&body=Hello%20%F0%9F%8C%BF%0D%0A50%25%20%2B%20%231";
+      } else {
+        await page.fill("#phone", "+1 (202) 555-0123");
+        href = "tel:+12025550123";
+      }
+      await page.click("form button");
+      await expect(page.locator("#decode-result")).toContainText("matches");
+    } else if (mode === "wifi") {
       await page.selectOption("#qr-type", "wifi");
       await page.fill("#ssid", "Demo;Guest");
       await page.fill("#wifi-password", "sample:123");
@@ -125,7 +140,7 @@ for (const [level, transparent, mode = "URL"] of [
     const margin = transparent ? 12 : 4;
     if (transparent) await page.locator("#margin").fill(String(margin));
     const formats =
-      transparent || mode === "wifi" || level !== "M"
+      transparent || mode !== "URL" || level !== "M"
         ? [
             ["png", 512],
             ["svg", 512],

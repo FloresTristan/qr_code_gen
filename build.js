@@ -17,3 +17,9 @@ await copyFile(
   "dist/dijkstra-license.txt",
 );
 await copyFile("node_modules/jsqr/LICENSE", "dist/jsqr-license.txt");
+for (const file of ["LICENSE", "LICENSE.Apache"]) {
+  await copyFile(
+    "node_modules/libphonenumber-js/" + file,
+    "dist/libphonenumber-" + file + ".txt",
+  );
+}
