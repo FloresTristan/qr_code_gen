@@ -47,7 +47,7 @@
       </label>
     </header>
     <main>
-      <h1>Turn a link or text into a <em>QR code.</em></h1>
+      <h1>Create a <em>QR code.</em></h1>
       <p class="tag">Free to use. No sign-ups. No expiration.</p>
       <article>
         <form autocomplete="off">
@@ -81,6 +81,39 @@
                 aria-describedby="error"
                 spellcheck="false"
               ></textarea>
+            </div>
+            <div id="wifi-fields" hidden>
+              <label for="ssid">Network name (SSID)</label>
+              <input
+                id="ssid"
+                type="text"
+                spellcheck="false"
+                autocapitalize="none"
+                aria-describedby="error"
+              />
+              <label for="security">Security</label>
+              <select id="security">
+                <option value="WPA">WPA / WPA2</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Open (no password)</option>
+              </select>
+              <div id="password-row">
+                <label for="wifi-password">Network password</label>
+                <input
+                  type="password"
+                  autocomplete="off"
+                  id="wifi-password"
+                  aria-describedby="error wifi-note"
+                />
+                <p id="wifi-note">
+                  Anyone with this QR image can recover your password. Share it
+                  only with trusted guests.
+                </p>
+              </div>
+              <label class="transparency"
+                ><input id="hidden-network" type="checkbox" /> Hidden
+                network</label
+              >
             </div>
           </div>
           <p role="alert" id="error"></p>
@@ -151,7 +184,7 @@
             </select>
             <p id="correction-help">
               Higher levels help a damaged code scan, but can make it denser and
-              leave less room for long URLs.
+              leave less room for longer content.
             </p>
             <label for="margin">Quiet zone (margin)</label>
             <div class="margin-control">
@@ -241,7 +274,7 @@
         <svg viewBox="0 0 24 24">
           <rect x="5" y="10" width="14" height="11" rx="2" />
           <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg
-        >Your links are processed locally in your browser.
+        >Your QR codes are processed locally in your browser.
       </footer>
     </main>
   </body>

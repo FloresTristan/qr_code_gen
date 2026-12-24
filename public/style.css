@@ -418,6 +418,8 @@ summary {
 details label {
   margin-top: 14px;
 }
+#wifi-fields input:not([type="checkbox"]),
+#security,
 #qr-type,
 #text,
 #correction {
@@ -431,6 +433,7 @@ details label {
   margin-top: 6px;
 }
 #margin-help,
+#wifi-note,
 #correction-help {
   color: light-dark(#595970, #c8c6da);
   margin: 8px 0 0;
@@ -546,4 +549,8 @@ summary:focus-visible,
 }
 #destination {
   white-space: pre-wrap;
+}
+
+#wifi-fields label {
+  margin-top: 12px;
 }

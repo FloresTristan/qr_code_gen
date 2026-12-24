@@ -27,6 +27,7 @@ function clear() {
   copyVersion++;
   get("copy-status").textContent = "";
   canvas.hidden = true;
+  canvas.width = 0;
   get("placeholder").hidden = false;
   get("copy").disabled = get("png").disabled = get("svg").disabled = true;
   for (const id of ["destination", "warning", "error", "contrast"])
@@ -76,6 +77,7 @@ function render() {
   canvas.hidden = false;
   get("placeholder").hidden = true;
   get("destination").textContent =
+    types[selector.value].preview?.() ??
     "Encoded " + types[selector.value].label + " • " + payload;
   checkReadability(
     canvas,
@@ -100,7 +102,22 @@ transparent.onchange = () => {
   if (current) render();
 };
 
+const password = get("wifi-password");
+get("security").onchange = () => {
+  const open = get("security").value === "nopass";
+  password.value = "";
+  password.disabled = open;
+  get("password-row").hidden = open;
+  invalidate();
+};
+window.addEventListener("pagehide", () => {
+  if (selector.value === "wifi") {
+    password.value = "";
+    invalidate();
+  }
+});
 selector.onchange = () => {
+  password.value = "";
   for (const panel of fields.children) {
     panel.hidden = panel !== activePanel();
   }
@@ -142,7 +159,9 @@ function generate(focusOnError) {
     get("error").textContent = error.message.includes("too big")
       ? `This content exceeds QR capacity at level ${correction.value}. Shorten it${correction.value === "L" ? "" : " or choose a lower level"}.`
       : error.message;
-    const input = activePanel().querySelector("input, textarea, select");
+    const input = activePanel().querySelector(
+      error.field ?? "input, textarea, select",
+    );
     input.setAttribute("aria-invalid", "true");
     if (focusOnError) input.focus();
     return;

@@ -1,8 +1,10 @@
 # Linktile
 
-Free static QR codes for HTTP and HTTPS links or plain text. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
+Free static QR codes for HTTP and HTTPS links, plain text or Wi-Fi networks. Website is the default. Plain text preserves whitespace and line breaks. The browser adds HTTPS to bare domains and shows the canonical destination before download. It rejects embedded credentials, unsupported schemes and malformed hosts. Validation cannot tell whether a site is safe or online.
 
 The app never fetches, logs or stores the submitted address. Each code contains the destination itself and has no generator expiry. Anyone with the image can read the URL, so avoid sharing private links.
+
+Wi-Fi codes support WPA/WPA2, WEP, open and hidden networks. The password is masked and cleared when you switch QR or security types. Anyone with the image can extract credentials. Test joining on your intended devices before sharing.
 
 ## Development
 
