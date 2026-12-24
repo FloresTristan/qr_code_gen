@@ -17,7 +17,7 @@ npm start
 
 ## Design and checks
 
-The MVP uses vanilla JavaScript and a local bundle. Both exports use the same QR matrix. Advanced settings offer L, M (default), Q and H error correction. Higher levels improve damage tolerance at the cost of capacity. PNG uses centered whole-pixel modules with at least four blank modules per edge. SVG uses a scalable viewBox. A 4.5 to 1 minimum contrast and warnings below four pixels per module are practical safeguards. Always scan before printing.
+The MVP uses vanilla JavaScript and a local bundle. Both exports use the same QR matrix. Advanced settings offer L, M (default), Q and H error correction. Higher levels improve damage tolerance at the cost of capacity. Adjust the quiet zone from 4 (default) to 16 modules per side in Advanced settings. PNG uses centered whole-pixel modules with at least four blank modules per edge. SVG uses a scalable viewBox. A 4.5 to 1 minimum contrast and warnings below four pixels per module are practical safeguards. Always scan before printing.
 
 Playwright covers validation, keyboard generation, narrow and wide layouts, capacity errors, contrast, stale results and network activity. It downloads four PNG sizes and an SVG, renders the files separately and uses jsQR to verify the encoded link. Before release, scan printed and on-screen examples with iOS and Android, check Safari and Firefox downloads and review screen reader behavior. Device testing remains outstanding.
 
