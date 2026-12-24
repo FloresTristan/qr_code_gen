@@ -9,6 +9,15 @@
     />
     <title>Linktile — Free QR Code Generator</title>
     <link rel="icon" href="mark.svg" />
+    <script>
+      try {
+        const theme = localStorage.getItem("linktile-theme");
+        if (theme === "dark" || theme === "light")
+          document.documentElement.dataset.theme = theme;
+      } catch {
+        // Follow system appearance when storage is unavailable.
+      }
+    </script>
     <link rel="stylesheet" href="style.css" />
     <script defer src="app.js"></script>
     <script>
@@ -28,6 +37,14 @@
           <path d="M12 2 3 6v5q0 7 9 11 9-4 9-11V6zM8 12l3 3 5-6" /></svg
         >Processed locally</span
       >
+      <label class="appearance"
+        >Theme
+        <select id="theme">
+          <option value="system">System</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+      </label>
     </header>
     <main>
       <h1>Turn any link into a <em>QR code.</em></h1>
@@ -165,9 +182,15 @@
             <p id="warning"></p>
           </div>
           <div id="readability" hidden>
-            <strong id="decode-result" role="status" aria-atomic="true"></strong>
+            <strong
+              id="decode-result"
+              role="status"
+              aria-atomic="true"
+            ></strong>
             <div id="metrics"></div>
-            <div>Phone cameras and print quality vary. Test on the final surface.</div>
+            <div>
+              Phone cameras and print quality vary. Test on the final surface.
+            </div>
           </div>
           <button id="copy" type="button" disabled>Copy image</button>
           <p id="copy-status" role="status"></p>

@@ -17,6 +17,8 @@ npm start
 
 ## Design and checks
 
+Theme defaults to System and tracks device appearance. Light and Dark overrides are stored locally when available. Switching themes leaves preview and export colors unchanged.
+
 The browser checks the rendered PNG pixels against the exact encoded URL after a brief pause. Transparent images are checked on white. The panel reports contrast, pixels per module and the selected margin. Test the final print or display with a phone even when the decoded URL matches.
 
 The MVP uses vanilla JavaScript and a local bundle. Both exports use the same QR matrix. Advanced settings offer L, M (default), Q and H error correction. Higher levels improve damage tolerance at the cost of capacity. Adjust the quiet zone from 4 (default) to 16 modules per side in Advanced settings. PNG uses centered whole-pixel modules with at least four blank modules per edge. SVG uses a scalable viewBox. A 4.5 to 1 minimum contrast and warnings below four pixels per module are practical safeguards. Always scan before printing.

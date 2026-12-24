@@ -33,6 +33,8 @@ for (const width of [360, 768, 1280])
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/");
     await page.keyboard.press("Tab");
+    await expect(page.locator("#theme")).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.locator("#url")).toBeFocused();
     await page.keyboard.type("example.com/");
     await page.keyboard.insertText("a".repeat(900));

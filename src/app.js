@@ -193,3 +193,17 @@ get("reset-design").onclick = () => {
   if (submittedUrl) generate(false);
   else clear();
 };
+
+const theme = get("theme");
+const root = document.documentElement;
+theme.value = root.dataset.theme || "system";
+theme.onchange = () => {
+  if (theme.value === "system") delete root.dataset.theme;
+  else root.dataset.theme = theme.value;
+  try {
+    if (theme.value === "system") localStorage.removeItem("linktile-theme");
+    else localStorage.setItem("linktile-theme", theme.value);
+  } catch {
+    // The selected theme still applies for this page.
+  }
+};
