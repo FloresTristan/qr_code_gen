@@ -42,3 +42,10 @@ The last command requires Git write access and publishes build output to the gh-
 ## Licenses
 
 Project code uses MIT. The build copies the qrcode MIT notice, dijkstrajs license and DM Sans Open Font License into dist/ alongside the bundled assets. esbuild, Playwright, jsQR and Prettier are development tools.
+
+## Continuous integration
+
+GitHub Actions runs the Chromium suite on pull requests and pushes to main.
+The Playwright workflow uses Node.js 24, installs dependencies from the lockfile
+and installs Chromium with its Linux dependencies. The test server starts
+automatically. Check the **Chromium tests** job for failed assertions.
