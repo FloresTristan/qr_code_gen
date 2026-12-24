@@ -33,7 +33,8 @@ for (const width of [360, 768, 1280])
     await page.goto("/");
     await page.keyboard.press("Tab");
     await expect(page.locator("#url")).toBeFocused();
-    await page.keyboard.type("example.com/" + "a".repeat(900));
+    await page.keyboard.type("example.com/");
+    await page.keyboard.insertText("a".repeat(900));
     await page.keyboard.press("Enter");
     await expect(page.locator("#svg")).toBeEnabled();
     await page.getByText("256 px", { exact: true }).click();
