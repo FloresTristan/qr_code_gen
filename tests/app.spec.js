@@ -1,3 +1,4 @@
+import QR from "qrcode";
 import { test, expect } from "@playwright/test";
 import { normalize } from "../src/validation.js";
 import { readFile } from "node:fs/promises";
@@ -50,12 +51,21 @@ for (const width of [360, 768, 1280])
     await expect(page.locator("#png")).toBeDisabled();
   });
 
-for (const transparent of [false, true]) {
-  test(`${transparent ? "transparent" : "opaque"} downloads encode the exact URL locally`, async ({
+for (const [level, transparent] of [
+  ["M", false],
+  ["M", true],
+  ["L", false],
+  ["Q", false],
+  ["H", false],
+]) {
+  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode the exact URL locally`, async ({
     page,
   }) => {
     await page.goto("/");
     const decoder = await page.context().newPage();
+    // Allow for serial downloads and independent decoding on busy runners.
+    test.setTimeout(90000);
+    await page.bringToFront();
     await decoder.addScriptTag({ path: "node_modules/jsqr/dist/jsQR.js" });
     const requests = [];
     page.on("request", (req) => {
@@ -76,18 +86,23 @@ for (const transparent of [false, true]) {
       await expect(page.locator("#surface")).toBeVisible();
       await expect(page.locator("canvas")).toHaveClass("checkerboard");
     }
-    const formats = transparent
-      ? [
-          ["png", 512],
-          ["svg", 512],
-        ]
-      : [
-          ["png", 1024],
-          ["png", 256],
-          ["png", 512],
-          ["png", 2048],
-          ["svg", 512],
-        ];
+    await page.locator("summary").click();
+    const correction = page.getByLabel("Error correction");
+    await expect(correction).toHaveValue("M");
+    await correction.selectOption(level);
+    const formats =
+      transparent || level !== "M"
+        ? [
+            ["png", 512],
+            ["svg", 512],
+          ]
+        : [
+            ["png", 1024],
+            ["png", 256],
+            ["png", 512],
+            ["png", 2048],
+            ["svg", 512],
+          ];
     for (const [type, size] of formats) {
       await page.getByText(size + " px", { exact: true }).click();
       const pending = page.waitForEvent("download");
@@ -125,6 +140,9 @@ for (const transparent of [false, true]) {
       );
       expect(pixel).toEqual(transparent ? [0, 0, 0, 0] : [255, 253, 238, 255]);
       expect(decoded?.data).toBe(href);
+      expect(decoded.version).toBe(
+        QR.create(href, { errorCorrectionLevel: level }).version,
+      );
       expect(decoded.location.topLeftCorner.x).toBeGreaterThan(45);
     }
     if (transparent) {
@@ -157,4 +175,26 @@ test("Vercel publishes the built site with its QR handler", async ({
   await page.click("form button");
   await expect(page.locator("canvas")).toBeVisible();
   await expect(page).toHaveURL("/");
+});
+
+test("capacity failure disables stale exports and recovers on level change", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.locator("summary").click();
+  const level = page.getByLabel("Error correction");
+  await page.fill("#url", "example.com/" + "a".repeat(1500));
+  await page.click("form button");
+  await expect(page.locator("#png")).toBeEnabled();
+  await level.selectOption("H");
+  await expect(page.locator("#error")).toContainText("capacity at level H");
+  await expect(page.locator("canvas")).toBeHidden();
+  for (const id of ["png", "svg", "copy"])
+    await expect(page.locator("#" + id)).toBeDisabled();
+  await level.selectOption("L");
+  await expect(page.locator("#png")).toBeEnabled();
+  await expect(page.locator("#error")).toBeEmpty();
+  await page.fill("#url", "example.org");
+  await level.selectOption("Q");
+  await expect(page.locator("#png")).toBeDisabled();
 });

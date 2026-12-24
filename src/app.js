@@ -7,7 +7,8 @@ const ink = get("ink"),
   paper = get("paper"),
   url = get("url");
 const transparent = get("transparent");
-let current, vector;
+const correction = get("correction");
+let submittedUrl, current, vector;
 let copyVersion = 0;
 
 function clear() {
@@ -73,42 +74,56 @@ transparent.onchange = () => {
   paper.disabled = transparent.checked;
   get("surface").hidden = !transparent.checked;
   canvas.classList.toggle("checkerboard", transparent.checked);
-  render();
+  if (current) render();
 };
 
 url.oninput = () => {
+  submittedUrl = null;
   current = null;
   clear();
 };
 form.onsubmit = (event) => {
   event.preventDefault();
+  submittedUrl = null;
+  generate(true);
+};
+correction.onchange = () => {
+  if (submittedUrl) generate(false);
+};
+
+function generate(focusOnError) {
   current = null;
   clear();
   try {
     const href = normalize(url.value);
+    submittedUrl = href;
     // Even a purely numeric symbol cannot exceed 7089 characters.
     if (href.length > 7089) throw Error("too big");
     current = {
       href,
-      modules: QR.create(href, { errorCorrectionLevel: "M" }).modules,
+      modules: QR.create(href, { errorCorrectionLevel: correction.value })
+        .modules,
     };
   } catch (error) {
     get("error").textContent = error.message.includes("too big")
-      ? "This URL exceeds QR capacity. Shorten it and try again."
+      ? `This URL exceeds QR capacity at level ${correction.value}. Shorten it${correction.value === "L" ? "" : " or choose a lower level"}.`
       : error.message;
     url.setAttribute("aria-invalid", "true");
-    url.focus();
+    if (focusOnError) url.focus();
     return;
   }
   render();
-};
+}
 for (const color of [ink, paper]) {
   color.oninput = () => {
     color.nextElementSibling.textContent = color.value.toUpperCase();
-    render();
+    if (current) render();
   };
 }
-for (const radio of form.elements.size) radio.onchange = render;
+for (const radio of form.elements.size)
+  radio.onchange = () => {
+    if (current) render();
+  };
 function download(href, extension) {
   const link = document.createElement("a");
   link.download = "qr-code." + extension;
