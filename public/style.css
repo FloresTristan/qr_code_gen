@@ -424,6 +424,7 @@ details label {
 #security,
 #qr-type,
 #text,
+#module-shape,
 #correction {
   width: 100%;
   padding: 10px;
@@ -440,6 +441,7 @@ details label {
 #contact-help,
 #phone-help,
 #wifi-note,
+#shape-help,
 #correction-help {
   color: light-dark(#595970, #c8c6da);
   margin: 8px 0 0;

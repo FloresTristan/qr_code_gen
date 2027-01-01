@@ -1,3 +1,4 @@
+import { drawQR } from "./render.js";
 import { checkReadability, clearReadability } from "./readability.js";
 import { downloadName } from "./filename.js";
 import QR from "qrcode";
@@ -47,33 +48,16 @@ function render() {
     return;
   }
   if (!current) return;
-  const {
-    modules: { size, data },
-    payload,
-  } = current;
-  const width = Number(form.elements.size.value);
+  const { payload, modules } = current;
   const border = margin.valueAsNumber;
-  const total = size + 2 * border;
-  const step = Math.floor(width / total);
-  const offset = Math.floor((width - size * step) / 2);
-  canvas.width = canvas.height = width;
-  const ctx = canvas.getContext("2d");
-  let background = "";
-  if (!transparent.checked) {
-    ctx.fillStyle = light;
-    ctx.fillRect(0, 0, width, width);
-    background = `<rect width="100%" height="100%" fill="${light}"/>`;
-  }
-  ctx.fillStyle = dark;
-  let path = "";
-  data.forEach((bit, i) => {
-    if (!bit) return;
-    const x = i % size,
-      y = Math.floor(i / size);
-    ctx.fillRect(offset + x * step, offset + y * step, step, step);
-    path += "M" + (x + border) + " " + (y + border) + "h1v1h-1z";
+  const { step, total, svg } = drawQR(canvas, modules, {
+    width: Number(form.elements.size.value),
+    border,
+    dark,
+    background: transparent.checked ? null : light,
+    style: shape.value,
   });
-  vector = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${width}" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges">${background}<path fill="${dark}" d="${path}"/></svg>`;
+  vector = svg;
   canvas.hidden = false;
   get("placeholder").hidden = true;
   get("destination").textContent =
@@ -95,6 +79,10 @@ function render() {
   get("copy").disabled = get("png").disabled = get("svg").disabled = false;
 }
 
+const shape = get("module-shape");
+shape.onchange = () => {
+  if (current) render();
+};
 transparent.onchange = () => {
   paper.disabled = transparent.checked;
   get("surface").hidden = !transparent.checked;
@@ -239,6 +227,7 @@ get("reset-design").onclick = () => {
   for (const control of [ink, paper, margin])
     control.value = control.defaultValue;
   transparent.checked = transparent.defaultChecked;
+  shape.value = "square";
   correction.value = correction.querySelector("[selected]").value;
   for (const radio of form.elements.size) radio.checked = radio.defaultChecked;
   paper.disabled = false;

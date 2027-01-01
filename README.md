@@ -31,6 +31,8 @@ npm start
 
 Each entry in `src/types.js` defines a QR type and serializes its input panel to a string. Add the matching `<type>-fields` panel inside `#payload-fields`. Type and content changes invalidate the preview. All formats share rendering, readability checks and exports.
 
+Choose Square (default), Rounded or Dotted under Module shape. The canvas and SVG share the same module paths. Only data cells change shape, so scanner reference patterns stay square. For dense codes, try a larger size or return to Square. Reset design restores Square.
+
 Theme defaults to System and tracks device appearance. Light and Dark overrides are stored locally when available. Switching themes leaves preview and export colors unchanged.
 
 The browser checks the rendered PNG pixels against the exact encoded content after a brief pause. Transparent images are checked on white. The panel reports contrast, pixels per module and the selected margin. Test the final print or display with a phone even when the decoded URL matches.
