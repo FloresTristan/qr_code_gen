@@ -318,6 +318,16 @@
           </fieldset>
           <details>
             <summary>Advanced settings</summary>
+            <label for="module-shape">Module shape</label>
+            <select id="module-shape" aria-describedby="shape-help">
+              <option value="square">Square</option>
+              <option value="rounded">Rounded</option>
+              <option value="dotted">Dotted</option>
+            </select>
+            <p id="shape-help">
+              Only data modules change. For dense codes, try Square or a larger
+              size.
+            </p>
             <label for="correction">Error correction</label>
             <select id="correction" aria-describedby="correction-help">
               <option value="L">L — Low</option>

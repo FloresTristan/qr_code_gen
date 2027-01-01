@@ -61,7 +61,7 @@ for (const width of [360, 768, 1280])
     await expect(page.locator("#png")).toBeDisabled();
   });
 
-for (const [level, transparent, mode = "URL"] of [
+for (const [level, transparent, mode = "URL", shape = "square"] of [
   ["M", false],
   ["M", true],
   ["M", true, "text"],
@@ -74,11 +74,15 @@ for (const [level, transparent, mode = "URL"] of [
   ["M", false, "phone"],
   ["M", false, "sms"],
   ["M", false, "whatsapp"],
+  ["M", false, "phone", "rounded"],
+  ["M", false, "phone", "dotted"],
+  ["M", false, "vcard", "rounded"],
+  ["M", false, "vcard", "dotted"],
   ["L", false],
   ["Q", false],
   ["H", false],
 ]) {
-  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${mode} locally`, async ({
+  test(`Level ${level} ${transparent ? "transparent" : "opaque"} downloads encode exact ${mode} locally (${shape})`, async ({
     page,
   }) => {
     // Finish loading static assets before observing QR generation traffic.
@@ -217,19 +221,30 @@ for (const [level, transparent, mode = "URL"] of [
     await correction.selectOption(level);
     const margin = transparent ? 12 : 4;
     if (transparent) await page.locator("#margin").fill(String(margin));
+    const styles = page.getByLabel("Module shape");
+    await expect(styles).toHaveValue("square");
+    if (shape !== "square") {
+      await styles.selectOption(shape);
+      await expect(page.locator("#decode-result")).toContainText("matches");
+    }
     const formats =
-      transparent || mode !== "URL" || level !== "M"
+      shape !== "square"
         ? [
-            ["png", 512],
-            ["svg", 512],
-          ]
-        : [
-            ["png", 1024],
             ["png", 256],
-            ["png", 512],
-            ["png", 2048],
-            ["svg", 512],
-          ];
+            ["svg", 256],
+          ]
+        : transparent || mode !== "URL" || level !== "M"
+          ? [
+              ["png", 512],
+              ["svg", 512],
+            ]
+          : [
+              ["png", 1024],
+              ["png", 256],
+              ["png", 512],
+              ["png", 2048],
+              ["svg", 512],
+            ];
     for (const [type, size] of formats) {
       await page.getByText(size + " px", { exact: true }).click();
       const pending = page.waitForEvent("download");
@@ -237,7 +252,13 @@ for (const [level, transparent, mode = "URL"] of [
       const download = await pending;
       expect(download.suggestedFilename()).toBe("qr-code." + type);
       const bytes = await readFile(await download.path());
-      if (type === "svg") expect(bytes.toString()).toContain("viewBox");
+      if (type === "svg") {
+        expect(bytes.toString()).toContain("viewBox");
+        if (shape !== "square")
+          expect(bytes.toString()).toContain(
+            shape === "rounded" ? "q.25" : "a.5",
+          );
+      }
       const { pixel, decoded } = await decoder.evaluate(
         async ({ data, type, size }) => {
           const img = new Image();

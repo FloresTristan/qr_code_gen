@@ -1,3 +1,5 @@
+import QR from "qrcode";
+import { modulePaths } from "../src/render.js";
 import { test, expect } from "@playwright/test";
 import { downloadName } from "../src/filename.js";
 
@@ -36,9 +38,17 @@ test("reset restores design while keeping the destination and filename", async (
   await page.check("#transparent");
   await page.getByText("256 px", { exact: true }).click();
   await page.click("summary");
+  const shape = page.getByLabel("Module shape");
+  const square = await preview();
+  await shape.press("ArrowDown");
+  await expect(shape).toHaveValue("rounded");
+  expect((await preview()) === square).toBe(false);
+  await shape.press("ArrowDown");
+  await expect(shape).toHaveValue("dotted");
   await page.selectOption("#correction", "H");
   await page.fill("#margin", "12");
   await page.click("#reset-design");
+  await expect(shape).toHaveValue("square");
   await expect(page.locator("#url")).toHaveValue(url);
   await expect(page.locator("#filename")).toHaveValue("Menu");
   await expect(page.locator("#ink")).toHaveValue("#000000");
@@ -52,4 +62,25 @@ test("reset restores design while keeping the destination and filename", async (
   await page.fill("#url", "example.org");
   await page.click("#reset-design");
   await expect(page.locator("#png")).toBeDisabled();
+});
+
+test("styles keep every dark reserved cell square across QR versions", () => {
+  for (const version of [1, 2, 7, 20, 40]) {
+    const { modules } = QR.create("test", { version });
+    let expected = "",
+      count = 0;
+    for (let row = 0; row < modules.size; row++) {
+      for (let col = 0; col < modules.size; col++) {
+        if (!modules.get(row, col)) continue;
+        if (modules.isReserved(row, col))
+          expected += `M${col + 4} ${row + 4}h1v1h-1z`;
+        else count++;
+      }
+    }
+    for (const shape of ["rounded", "dotted"]) {
+      const { squares, curves } = modulePaths(modules, 4, shape);
+      expect(squares).toBe(expected);
+      expect(curves.split("M").length - 1).toBe(count);
+    }
+  }
 });
